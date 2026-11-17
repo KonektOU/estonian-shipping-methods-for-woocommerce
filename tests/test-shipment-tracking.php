@@ -181,4 +181,34 @@ class Test_Shipment_Tracking extends WC_ESM_Test_Case {
 		$this->assertSame( array(), WC_ESM_Shipment_Tracking::chosen_emails( '' ) );
 		$this->assertSame( array( 'a', 'b' ), WC_ESM_Shipment_Tracking::chosen_emails( array( 'a', '', 'b' ) ) );
 	}
+	/**
+	 * A shop that saved its settings without touching the sentence stored
+	 * the English default. That is still the plugin's sentence, so the
+	 * customer reads it in their own language.
+	 *
+	 * @return void
+	 */
+	public function test_a_stored_default_is_translated() {
+		Brain\Monkey\Functions\when( '__' )->alias(
+			static function ( $text ) {
+				return 'Your parcel is on its way. Track it here: {tracking_link}' === $text ? 'Sinu pakk on teel. Jälgi seda siin: {tracking_link}' : $text;
+			}
+		);
+
+		$this->assertSame( 'Sinu pakk on teel. Jälgi seda siin: {tracking_link}', WC_ESM_Shipment_Tracking::template( WC_ESM_Shipment_Tracking::DEFAULT_TEMPLATE ) );
+		$this->assertSame( 'Sinu pakk on teel. Jälgi seda siin: {tracking_link}', WC_ESM_Shipment_Tracking::template( "  Your parcel is on its way. Track it here: {tracking_link}\r\n" ) );
+	}
+
+	/**
+	 * A sentence the shop wrote itself is left as it is, and so is an empty
+	 * one: emptying it is how a shop says nothing.
+	 *
+	 * @return void
+	 */
+	public function test_a_shops_own_sentence_is_left_alone() {
+		Brain\Monkey\Functions\when( '__' )->justReturn( 'translated' );
+
+		$this->assertSame( 'Pakk: {tracking_link}', WC_ESM_Shipment_Tracking::template( 'Pakk: {tracking_link}' ) );
+		$this->assertSame( '', WC_ESM_Shipment_Tracking::template( '' ) );
+	}
 }

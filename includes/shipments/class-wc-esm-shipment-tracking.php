@@ -25,6 +25,33 @@ if ( ! defined( 'ABSPATH' ) ) {
 class WC_ESM_Shipment_Tracking {
 
 	/**
+	 * The sentence a shop starts with, in English as it is stored.
+	 */
+	const DEFAULT_TEMPLATE = 'Your parcel is on its way. Track it here: {tracking_link}';
+
+	/**
+	 * The sentence to use, given what the shop stored.
+	 *
+	 * Saving the carrier's settings stores the default sentence as text, in
+	 * whatever language the admin had at the time - English, until the
+	 * translation arrives. A stored default is still the plugin's sentence,
+	 * not the shop's, so it is translated like one: each customer reads it in
+	 * their own language. Anything the shop wrote itself, an empty sentence
+	 * included, is left as it is.
+	 *
+	 * @param string $stored What the shop stored.
+	 *
+	 * @return string
+	 */
+	public static function template( $stored ) {
+		if ( self::DEFAULT_TEMPLATE === trim( (string) $stored ) ) {
+			return __( 'Your parcel is on its way. Track it here: {tracking_link}', 'wc-estonian-shipping-methods' );
+		}
+
+		return (string) $stored;
+	}
+
+	/**
 	 * Fill a shop's template in.
 	 *
 	 * @param string $template   The shop's sentence.
@@ -196,7 +223,7 @@ class WC_ESM_Shipment_Tracking {
 		$code     = $barcodes ? reset( $barcodes ) : '';
 
 		return self::render(
-			isset( $settings['tracking_template'] ) ? $settings['tracking_template'] : '',
+			self::template( isset( $settings['tracking_template'] ) ? $settings['tracking_template'] : '' ),
 			array(
 				'code'    => $code,
 				'url'     => '' !== $code ? $provider->get_tracking_url( $code ) : '',
