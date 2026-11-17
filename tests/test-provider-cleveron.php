@@ -35,12 +35,46 @@ class WC_ESM_Cleveron_Test_Provider extends WC_ESM_Provider_Cleveron {
 	}
 
 	/**
+	 * The credentials the last request was made with.
+	 *
+	 * @var array
+	 */
+	public $credentials = array();
+
+	/**
+	 * The Cleveron id the old code left on the order, as a test decides it.
+	 *
+	 * @var string
+	 */
+	public $old_id = '';
+
+	/**
 	 * The stand-in.
+	 *
+	 * @param array $settings Credentials to use.
 	 *
 	 * @return WC_ESM_Carrier_Client
 	 */
-	protected function client() {
+	protected function client( $settings = array() ) {
+		$settings          = array_merge( $this->get_settings(), (array) $settings );
+		$this->credentials = array(
+			'api_url'   => isset( $settings['api_url'] ) ? $settings['api_url'] : '',
+			'api_key'   => isset( $settings['api_key'] ) ? $settings['api_key'] : '',
+			'api_token' => isset( $settings['api_token'] ) ? $settings['api_token'] : '',
+		);
+
 		return $this->fake;
+	}
+
+	/**
+	 * What the old code left on the order.
+	 *
+	 * @param array $snapshot Order snapshot.
+	 *
+	 * @return string
+	 */
+	protected function already_sent( $snapshot ) {
+		return $this->old_id;
 	}
 
 	/**
@@ -298,5 +332,87 @@ class Test_Provider_Cleveron extends WC_ESM_Test_Case {
 		$provider->register( $this->order() );
 
 		$this->assertSame( 'orders', $provider->fake->endpoint() );
+	}
+
+	/**
+	 * An order the old Cleveron code sent is recorded under the id Cleveron
+	 * gave it then, and not sent again: a second POST is a second real order.
+	 *
+	 * @return void
+	 */
+	public function test_an_order_the_old_code_sent_is_not_sent_again() {
+		$provider         = $this->provider( array( array( 201, array( 'id' => 'cl-2' ) ) ) );
+		$provider->old_id = 'cl-1';
+
+		$result = $provider->register( $this->order() );
+
+		$this->assertTrue( $result->is_success() );
+		$this->assertSame( array( 'cl-1' ), $result->get( 'label_refs' ) );
+		$this->assertSame( array(), $provider->fake->calls );
+	}
+
+	/**
+	 * A shop upgrading from the version with credentials on the zone keeps
+	 * sending on them until it fills the carrier's in.
+	 *
+	 * @return void
+	 */
+	public function test_the_zones_credentials_stand_in_for_missing_ones() {
+		$provider = $this->provider( array( array( 201, array( 'id' => 'cl-1' ) ) ) );
+		$provider->set_settings( array() );
+		$provider->zone = array(
+			'api_url'         => 'https://zone.cleveron.com',
+			'api_key'         => 'zone-key',
+			'api_token'       => 'zone-token',
+			'apm_external_id' => 'APM-7',
+		);
+
+		$provider->register( $this->order() );
+
+		$this->assertSame(
+			array(
+				'api_url'   => 'https://zone.cleveron.com',
+				'api_key'   => 'zone-key',
+				'api_token' => 'zone-token',
+			),
+			$provider->credentials
+		);
+	}
+
+	/**
+	 * The carrier's own credentials win over a zone's left-over ones.
+	 *
+	 * @return void
+	 */
+	public function test_the_carriers_credentials_win() {
+		$provider       = $this->provider( array( array( 201, array( 'id' => 'cl-1' ) ) ) );
+		$provider->zone = array( 'api_key' => 'zone-key' );
+
+		$provider->register( $this->order() );
+
+		$this->assertSame( 'key', $provider->credentials['api_key'] );
+	}
+
+	/**
+	 * The filter the old version gave shops for changing the order data
+	 * still changes it.
+	 *
+	 * @return void
+	 */
+	public function test_the_old_order_data_filter_still_applies() {
+		Brain\Monkey\Functions\when( 'apply_filters' )->alias(
+			static function ( $hook, $value ) {
+				if ( 'wc_shipping_cleveron_office_order_data' === $hook ) {
+					$value['slotSize'] = 'XL';
+				}
+
+				return $value;
+			}
+		);
+
+		$provider = $this->provider( array( array( 201, array( 'id' => 'cl-1' ) ) ) );
+		$provider->register( $this->order() );
+
+		$this->assertSame( 'XL', $provider->fake->body()['slotSize'] );
 	}
 }

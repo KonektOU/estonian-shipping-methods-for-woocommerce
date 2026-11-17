@@ -108,10 +108,43 @@ class WC_ESM_Provider_Cleveron extends WC_ESM_Shipment_Provider {
 	 * @return WC_ESM_Shipment_Result
 	 */
 	public function register( $snapshot ) {
-		$response = $this->client()->post(
-			'orders',
-			WC_ESM_Payload_Cleveron::build( $snapshot, array_merge( $this->get_settings(), $this->zone_options( $snapshot ) ) )
-		);
+		// An order the old Cleveron code sent already exists in Cleveron. It
+		// is recorded, not sent again: a second POST is a second real order.
+		$existing = $this->already_sent( $snapshot );
+
+		if ( '' !== $existing ) {
+			return WC_ESM_Shipment_Result::success(
+				array(
+					'barcodes'   => array(),
+					'label_refs' => array( $existing ),
+				)
+			);
+		}
+
+		$zone     = $this->zone_options( $snapshot );
+		$settings = array_merge( $zone, $this->get_settings() );
+
+		// Before credentials moved up to the carrier, each zone carried its
+		// own. A shop that has not filled the carrier's in keeps sending on
+		// the zone's.
+		foreach ( array( 'api_url', 'api_key', 'api_token' ) as $key ) {
+			if ( '' === (string) $this->get_setting( $key ) && ! empty( $zone[ $key ] ) ) {
+				$settings[ $key ] = $zone[ $key ];
+			}
+		}
+
+		$payload = WC_ESM_Payload_Cleveron::build( $snapshot, array_merge( $settings, $zone ) );
+
+		/**
+		 * The order sent to Cleveron, as the version before carriers were
+		 * shared let a shop change it.
+		 *
+		 * @param array $payload  Order data.
+		 * @param int   $order_id Order id.
+		 */
+		$payload = (array) apply_filters( 'wc_shipping_cleveron_office_order_data', $payload, (int) $snapshot['order_id'] );
+
+		$response = $this->client( $settings )->post( 'orders', $payload );
 
 		if ( ! $response->is( 201 ) ) {
 			return $this->refusal( $response, $this->what_it_said( $response ) );
@@ -124,6 +157,15 @@ class WC_ESM_Provider_Cleveron extends WC_ESM_Shipment_Provider {
 				__( 'Cleveron created the order but returned no id for it.', 'wc-estonian-shipping-methods' )
 			);
 		}
+
+		/**
+		 * Cleveron took the order. Kept from the version before carriers
+		 * were shared, which passed Cleveron's answer as an object.
+		 *
+		 * @param object $response What Cleveron answered; carries id.
+		 * @param int    $order_id Order id.
+		 */
+		do_action( 'wc_shipping_cleveron_office_order_created', (object) array( 'id' => $id ), (int) $snapshot['order_id'] );
 
 		// There is no barcode: Cleveron gives the customer a code rather than
 		// a parcel number, and there is nothing to print or follow.
@@ -196,16 +238,36 @@ class WC_ESM_Provider_Cleveron extends WC_ESM_Shipment_Provider {
 	}
 
 	/**
+	 * The Cleveron order id the old code kept on the order, if it sent it.
+	 *
+	 * @param array $snapshot Order snapshot.
+	 *
+	 * @return string
+	 */
+	protected function already_sent( $snapshot ) {
+		$order = function_exists( 'wc_get_order' ) ? wc_get_order( $snapshot['order_id'] ) : null;
+
+		return $order ? (string) $order->get_meta( 'cleveron_office_order_id' ) : '';
+	}
+
+	/**
 	 * Cleveron's integration API, on the host this shop was given.
+	 *
+	 * @param array $settings Credentials to use; the carrier's own by default.
 	 *
 	 * @return WC_ESM_Carrier_Client
 	 */
-	protected function client() {
+	protected function client( $settings = array() ) {
+		$settings = array_merge( $this->get_settings(), (array) $settings );
+		$setting  = static function ( $key ) use ( $settings ) {
+			return isset( $settings[ $key ] ) ? (string) $settings[ $key ] : '';
+		};
+
 		return new WC_ESM_Carrier_Client(
-			trailingslashit( $this->get_setting( 'api_url' ) ) . 'integration/v2/',
+			trailingslashit( $setting( 'api_url' ) ) . 'integration/v2/',
 			array(
-				'Cleveron-Api-Key'    => $this->get_setting( 'api_key' ),
-				'Cleveron-User-Token' => $this->get_setting( 'api_token' ),
+				'Cleveron-Api-Key'    => $setting( 'api_key' ),
+				'Cleveron-User-Token' => $setting( 'api_token' ),
 			)
 		);
 	}

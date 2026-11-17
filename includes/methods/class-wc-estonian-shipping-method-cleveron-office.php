@@ -235,14 +235,14 @@ class WC_Estonian_Shipping_Method_Cleveron_Office extends WC_Estonian_Shipping_M
 				continue;
 			}
 
-			// The queue keeps a slow or unreachable Cleveron out of whatever
-			// request changed the status - the checkout, most often.
-			as_enqueue_async_action(
-				'wc_esm_' . $this->id . '_create_external_order',
-				array( $order->get_id(), $instance_id ),
-				'wc-estonian-shipping-methods',
-				true
-			);
+			// The one shared queue and the one door every send goes through,
+			// so this trigger and the carrier's own automation cannot both
+			// send the order, nor can the order screen send it again.
+			if ( ! WC_ESM_Shipment::is_registered( $order ) ) {
+				WC_ESM_Shipment_Registration::enqueue( $order->get_id() );
+			}
+
+			return;
 		}
 	}
 
@@ -255,89 +255,10 @@ class WC_Estonian_Shipping_Method_Cleveron_Office extends WC_Estonian_Shipping_M
 	 * @return void
 	 */
 	public function create_external_order( $order_id, $instance_id = 0 ) {
-		$order = wc_get_order( $order_id );
-
-		if ( ! $order ) {
-			return;
-		}
-
-		// Re-point this object at the zone the order was shipped by.
-		$this->instance_id = absint( $instance_id );
-		$this->init_instance_settings();
-
-		$created = $order->get_date_created();
-
-		$order_data = array(
-			'service'          => 'C2C',
-			'barcode'          => $order->get_order_number(),
-			'destination'      => array(
-				'apm' => $this->get_option( 'apm_external_id' ),
-			),
-			'slotSize'         => $this->get_option( 'slot_size', 'XS' ),
-			'phone'            => wc_esm_get_order_billing_phone( $order ),
-			'email'            => wc_esm_get_order_billing_email( $order ),
-			'changesTimestamp' => $created ? $created->format( DateTime::RFC3339 ) : gmdate( DateTime::RFC3339 ),
-			'templates'        => array(),
-			'extras'           => array(
-				'description' => sprintf( '%s #%s', get_bloginfo( 'name', 'display' ), $order->get_order_number() ),
-			),
-		);
-
-		foreach ( array( 'sms_template', 'email_template' ) as $template_key ) {
-			$template = $this->get_option( $template_key );
-
-			if ( ! empty( $template ) ) {
-				$order_data['templates'][] = $template;
-			}
-		}
-
-		$office_order = apply_filters( 'wc_shipping_' . $this->id . '_order_data', $order_data, wc_esm_get_order_id( $order ) );
-		$external_id  = $this->get_external_order_id( $order );
-
-		if ( ! empty( $external_id ) ) {
-			$request = $this->make_api_request( $this->get_api_endpoint( 'orders/' . rawurlencode( $external_id ) ), $office_order, 'PUT' );
-		} else {
-			$request = $this->make_api_request( $this->get_api_endpoint( 'orders' ), $office_order, 'POST' );
-		}
-
-		if ( is_wp_error( $request ) ) {
-			/* translators: %1$s method title, %2$s the error. */
-			$order->add_order_note( sprintf( __( '%1$s: order could not be sent. %2$s', 'wc-estonian-shipping-methods' ), $this->get_title(), $request->get_error_message() ) );
-
-			$this->debug( $request->get_error_message() );
-
-			return;
-		}
-
-		$code     = (int) wp_remote_retrieve_response_code( $request );
-		$response = json_decode( wp_remote_retrieve_body( $request ) );
-		$id       = isset( $response->id ) ? $response->id : '';
-
-		if ( 201 === $code && '' !== $id ) {
-			do_action( 'wc_shipping_' . $this->id . '_order_created', $response, wc_esm_get_order_id( $order ) );
-
-			/* translators: %1$s method title, %2$s order ID */
-			$order->add_order_note( sprintf( __( '%1$s: order created with ID %2$s.', 'wc-estonian-shipping-methods' ), $this->get_title(), $id ) );
-
-			$order->update_meta_data( $this->id . '_order_id', $id );
-			$order->save();
-
-			return;
-		}
-
-		if ( 200 === $code ) {
-			do_action( 'wc_shipping_' . $this->id . '_order_updated', $response, wc_esm_get_order_id( $order ) );
-
-			/* translators: %1$s method title, %2$s order ID */
-			$order->add_order_note( sprintf( __( '%1$s: order updated with ID %2$s.', 'wc-estonian-shipping-methods' ), $this->get_title(), '' !== $id ? $id : $external_id ) );
-
-			return;
-		}
-
-		/* translators: %1$s method title, %2$d HTTP status code. */
-		$order->add_order_note( sprintf( __( '%1$s: order creation failed (HTTP %2$d).', 'wc-estonian-shipping-methods' ), $this->get_title(), $code ) );
-
-		$this->debug( $request );
+		// Only reached by a send the previous version queued before the
+		// update. It goes through the shared registration like any other,
+		// which knows an order this code sent already.
+		WC_ESM_Shipment_Registration::register_order( $order_id );
 	}
 
 	/**
