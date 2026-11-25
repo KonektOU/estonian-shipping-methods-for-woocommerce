@@ -20,8 +20,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class WC_ESM_Shipment_Admin {
 
-	const ACTION = 'wc_esm_order_action';
-
 	/**
 	 * Hook up.
 	 *
@@ -29,7 +27,6 @@ class WC_ESM_Shipment_Admin {
 	 */
 	public static function init() {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_box' ) );
-		add_action( 'admin_init', array( __CLASS__, 'handle_action' ) );
 		add_filter( 'bulk_actions-edit-shop_order', array( __CLASS__, 'add_bulk_actions' ) );
 		add_filter( 'bulk_actions-woocommerce_page_wc-orders', array( __CLASS__, 'add_bulk_actions' ) );
 		add_filter( 'handle_bulk_actions-edit-shop_order', array( __CLASS__, 'handle_bulk_action' ), 10, 3 );
@@ -133,22 +130,21 @@ class WC_ESM_Shipment_Admin {
 			'label'    => __( 'Print the label', 'wc-estonian-shipping-methods' ),
 		);
 
-		echo '<form method="post">';
-		wp_nonce_field( self::ACTION );
-		echo '<input type="hidden" name="order_id" value="' . esc_attr( $order->get_id() ) . '" />';
-
-		foreach ( $actions as $action ) {
-			if ( isset( $labels[ $action ] ) ) {
-				printf(
-					'<button type="submit" class="button" name="%s" value="%s">%s</button> ',
-					esc_attr( self::ACTION ),
-					esc_attr( $action ),
-					esc_html( $labels[ $action ] )
-				);
-			}
+		if ( 'queued' === WC_ESM_Order_List::state( $order ) ) {
+			echo '<p>' . esc_html__( 'Waiting in the queue to be sent to the carrier.', 'wc-estonian-shipping-methods' ) . '</p>';
 		}
 
-		echo '</form>';
+		// Links to the orders list's own endpoint, not a form: this box sits
+		// inside the order's edit form, and a form inside a form submits the
+		// whole order with our nonce in place of its own. The list decides
+		// the buttons too, so a queued order offers no second send here.
+		foreach ( WC_ESM_Order_List::actions( $order ) as $action ) {
+			printf(
+				'<a class="button" href="%s">%s</a> ',
+				esc_url( WC_ESM_Order_List::action_url( $action, $order->get_id() ) ),
+				esc_html( $labels[ $action ] )
+			);
+		}
 
 		if ( in_array( 'track', $actions, true ) ) {
 			$provider = WC_ESM_Shipment_Registration::provider_for( $order );
@@ -159,49 +155,6 @@ class WC_ESM_Shipment_Admin {
 				esc_url( $provider->get_tracking_url( $barcode ) ),
 				esc_html__( 'Follow the parcel', 'wc-estonian-shipping-methods' )
 			);
-		}
-	}
-
-	/**
-	 * Do what a button asked for.
-	 *
-	 * @return void
-	 */
-	public static function handle_action() {
-		if ( empty( $_POST[ self::ACTION ] ) ) {
-			return;
-		}
-
-		if ( ! current_user_can( 'manage_woocommerce' ) || ! wp_verify_nonce( wc_get_var( $_POST['_wpnonce'], '' ), self::ACTION ) ) {
-			wp_die( esc_html__( 'You are not allowed to do that.', 'wc-estonian-shipping-methods' ) );
-		}
-
-		$order = wc_get_order( absint( wc_get_var( $_POST['order_id'], 0 ) ) );
-
-		if ( ! $order ) {
-			return;
-		}
-
-		$what = sanitize_key( wp_unslash( $_POST[ self::ACTION ] ) );
-
-		// A request is not bound by what the screen chose to draw, so what is
-		// allowed is decided here rather than trusted from the post.
-		if ( ! in_array( $what, self::available_actions( $order ), true ) ) {
-			return;
-		}
-
-		if ( 'register' === $what ) {
-			WC_ESM_Shipment_Registration::register_order( $order->get_id() );
-
-			return;
-		}
-
-		if ( 'label' === $what ) {
-			$outcome = WC_ESM_Shipment_Labels::collect( array( $order ), WC_ESM_Shipment_Registry::instance() );
-
-			if ( '' !== $outcome['pdf'] ) {
-				WC_ESM_Shipment_Labels::stream( $outcome['pdf'], 'label-' . $order->get_order_number() . '.pdf' );
-			}
 		}
 	}
 
@@ -238,7 +191,9 @@ class WC_ESM_Shipment_Admin {
 		// order the carrier has never seen, and a shopkeeper who ticked forty
 		// orders means to send them.
 		foreach ( $orders as $order ) {
-			if ( ! WC_ESM_Shipment::is_registered( $order ) ) {
+			// A queued order is about to be sent by the queue; sending it here
+			// as well would race it to the carrier.
+			if ( ! WC_ESM_Shipment::is_registered( $order ) && ! WC_ESM_Order_List::is_queued( $order ) ) {
 				WC_ESM_Shipment_Registration::register_order( $order->get_id() );
 			}
 		}

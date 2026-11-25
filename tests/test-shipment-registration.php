@@ -76,6 +76,22 @@ class WC_ESM_Noting_Order extends WC_ESM_Fake_Order {
 	public $notes = array();
 
 	/**
+	 * Order id.
+	 *
+	 * @var int
+	 */
+	public $id = 7;
+
+	/**
+	 * Order id.
+	 *
+	 * @return int
+	 */
+	public function get_id() {
+		return $this->id;
+	}
+
+	/**
 	 * Record a note.
 	 *
 	 * @param string $note Note.
@@ -91,6 +107,44 @@ class WC_ESM_Noting_Order extends WC_ESM_Fake_Order {
  * Tests for WC_ESM_Shipment_Registration.
  */
 class Test_Shipment_Registration extends WC_ESM_Test_Case {
+
+	/**
+	 * Options in memory, with add_option() refusing a key that exists the
+	 * way the database's unique key does.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+
+		$GLOBALS['wc_esm_options'] = array();
+
+		Brain\Monkey\Functions\when( 'add_option' )->alias(
+			static function ( $key, $value ) {
+				if ( array_key_exists( $key, $GLOBALS['wc_esm_options'] ) ) {
+					return false;
+				}
+
+				$GLOBALS['wc_esm_options'][ $key ] = $value;
+
+				return true;
+			}
+		);
+
+		Brain\Monkey\Functions\when( 'get_option' )->alias(
+			static function ( $key, $default = false ) {
+				return array_key_exists( $key, $GLOBALS['wc_esm_options'] ) ? $GLOBALS['wc_esm_options'][ $key ] : $default;
+			}
+		);
+
+		Brain\Monkey\Functions\when( 'delete_option' )->alias(
+			static function ( $key ) {
+				unset( $GLOBALS['wc_esm_options'][ $key ] );
+
+				return true;
+			}
+		);
+	}
 
 	/**
 	 * An order that has not been sent.
@@ -232,5 +286,70 @@ class Test_Shipment_Registration extends WC_ESM_Test_Case {
 	 */
 	public function test_the_wc_prefix_does_not_break_the_match() {
 		$this->assertTrue( WC_ESM_Shipment_Registration::status_matches( 'completed', 'wc-completed' ) );
+	}
+
+	/**
+	 * While another request holds the order, this one asks the carrier
+	 * nothing: the two would book two parcels.
+	 *
+	 * @return void
+	 */
+	public function test_an_order_being_sent_elsewhere_is_not_sent_again() {
+		$GLOBALS['wc_esm_options']['wc_esm_sending_7'] = time();
+		$provider = new WC_ESM_Answering_Provider();
+
+		$result = WC_ESM_Shipment_Registration::send( $this->order(), WC_ESM_Order_Snapshot::make( $this->snapshot() ), $provider );
+
+		$this->assertSame( 'being_sent', $result->get_code() );
+		$this->assertSame( 0, $provider->asked );
+	}
+
+	/**
+	 * A claim left by a request that died is taken over, or the order could
+	 * never be sent again.
+	 *
+	 * @return void
+	 */
+	public function test_a_claim_left_by_a_dead_request_is_taken_over() {
+		$GLOBALS['wc_esm_options']['wc_esm_sending_7'] = time() - WC_ESM_Shipment_Registration::CLAIM_EXPIRES - 1;
+		$provider = new WC_ESM_Answering_Provider();
+
+		$result = WC_ESM_Shipment_Registration::send( $this->order(), WC_ESM_Order_Snapshot::make( $this->snapshot() ), $provider );
+
+		$this->assertTrue( $result->is_success() );
+		$this->assertSame( 1, $provider->asked );
+	}
+
+	/**
+	 * The claim is given back afterwards, whatever the carrier said.
+	 *
+	 * @return void
+	 */
+	public function test_the_claim_is_given_back() {
+		$provider         = new WC_ESM_Answering_Provider();
+		$provider->answer = WC_ESM_Shipment_Result::failure( 'No.' );
+
+		WC_ESM_Shipment_Registration::send( $this->order(), WC_ESM_Order_Snapshot::make( $this->snapshot() ), $provider );
+
+		$this->assertArrayNotHasKey( 'wc_esm_sending_7', $GLOBALS['wc_esm_options'] );
+	}
+
+	/**
+	 * The order in hand can be older than the claim: another request may
+	 * have sent it in between. What is stored now decides.
+	 *
+	 * @return void
+	 */
+	public function test_an_order_sent_since_it_was_loaded_is_not_sent_again() {
+		$stored                                        = $this->order();
+		$stored->meta[ WC_ESM_Shipment::BARCODES ]     = array( 'B1' );
+		Brain\Monkey\Functions\when( 'wc_get_order' )->justReturn( $stored );
+		$provider = new WC_ESM_Answering_Provider();
+
+		$result = WC_ESM_Shipment_Registration::send( $this->order(), WC_ESM_Order_Snapshot::make( $this->snapshot() ), $provider );
+
+		$this->assertSame( 'already_registered', $result->get_code() );
+		$this->assertSame( 0, $provider->asked );
+		$this->assertArrayNotHasKey( 'wc_esm_sending_7', $GLOBALS['wc_esm_options'] );
 	}
 }

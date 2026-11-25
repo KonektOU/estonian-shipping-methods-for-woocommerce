@@ -30,6 +30,16 @@ class WC_ESM_Shipment_Registration {
 	const GROUP = 'wc-estonian-shipping';
 
 	/**
+	 * The option that holds one order's claim to being sent.
+	 */
+	const CLAIM = 'wc_esm_sending_';
+
+	/**
+	 * Longer than any carrier request can take, timeouts included.
+	 */
+	const CLAIM_EXPIRES = 300;
+
+	/**
 	 * Hook up.
 	 *
 	 * @return void
@@ -166,24 +176,93 @@ class WC_ESM_Shipment_Registration {
 	 */
 	public static function send( $order, $snapshot, $provider ) {
 		if ( WC_ESM_Shipment::is_registered( $order ) ) {
+			return self::already_sent();
+		}
+
+		// Checking and then asking the carrier is not enough on its own: two
+		// requests - the queue and a button, say - can both find the order
+		// unsent and both book a parcel. Only one of them gets the claim.
+		if ( ! self::claim( $order->get_id() ) ) {
 			return WC_ESM_Shipment_Result::failure(
-				__( 'This order has already been sent to the carrier.', 'wc-estonian-shipping-methods' ),
-				'already_registered'
+				__( 'This order is being sent to the carrier right now.', 'wc-estonian-shipping-methods' ),
+				'being_sent'
 			);
 		}
 
 		try {
-			$result = $provider->register( $snapshot );
-		} catch ( \Throwable $e ) {
-			// A carrier integration must not be able to white-screen somebody
-			// else's order status change.
-			$result = WC_ESM_Shipment_Result::failure( $e->getMessage() );
+			// The order in hand was loaded before the claim; another request
+			// may have sent it since.
+			$fresh = function_exists( 'wc_get_order' ) && $order->get_id() ? wc_get_order( $order->get_id() ) : null;
+
+			if ( $fresh && WC_ESM_Shipment::is_registered( $fresh ) ) {
+				return self::already_sent();
+			}
+
+			try {
+				$result = $provider->register( $snapshot );
+			} catch ( \Throwable $e ) {
+				// A carrier integration must not be able to white-screen
+				// somebody else's order status change.
+				$result = WC_ESM_Shipment_Result::failure( $e->getMessage() );
+			}
+
+			WC_ESM_Shipment::record( $order, $result );
+			$order->add_order_note( self::note( $provider, $result ) );
+
+			return $result;
+		} finally {
+			self::release( $order->get_id() );
+		}
+	}
+
+	/**
+	 * The answer for an order that has a shipment already.
+	 *
+	 * @return WC_ESM_Shipment_Result
+	 */
+	protected static function already_sent() {
+		return WC_ESM_Shipment_Result::failure(
+			__( 'This order has already been sent to the carrier.', 'wc-estonian-shipping-methods' ),
+			'already_registered'
+		);
+	}
+
+	/**
+	 * Claim the sending of one order for this request.
+	 *
+	 * add_option() is an INSERT on a unique key, so of two requests only one
+	 * gets it. A claim older than any send can take was left by a request
+	 * that died half way, and is taken over.
+	 *
+	 * @param int $order_id Order id.
+	 *
+	 * @return bool
+	 */
+	protected static function claim( $order_id ) {
+		$key = self::CLAIM . (int) $order_id;
+
+		if ( add_option( $key, time(), '', 'no' ) ) {
+			return true;
 		}
 
-		WC_ESM_Shipment::record( $order, $result );
-		$order->add_order_note( self::note( $provider, $result ) );
+		if ( (int) get_option( $key, 0 ) > time() - self::CLAIM_EXPIRES ) {
+			return false;
+		}
 
-		return $result;
+		delete_option( $key );
+
+		return add_option( $key, time(), '', 'no' );
+	}
+
+	/**
+	 * Give the claim back.
+	 *
+	 * @param int $order_id Order id.
+	 *
+	 * @return void
+	 */
+	protected static function release( $order_id ) {
+		delete_option( self::CLAIM . (int) $order_id );
 	}
 
 	/**
