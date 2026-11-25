@@ -89,15 +89,21 @@ class Test_Shipment_Settings extends WC_ESM_Test_Case {
 	}
 
 	/**
-	 * A carrier nobody has configured reads as empty rather than as a row of
-	 * false values.
+	 * A carrier nobody has configured reads as its defaults, the same as the
+	 * screen shows them - not as nothing, which left the tracking sentence
+	 * off for a shop that never opened the Automation tab.
 	 *
 	 * @return void
 	 */
-	public function test_an_unconfigured_carrier_reads_as_empty() {
+	public function test_an_unconfigured_carrier_reads_as_its_defaults() {
 		$GLOBALS['wc_esm_options'] = array();
 
-		$this->assertSame( array(), WC_ESM_Shipment_Settings::settings_for( 'testcarrier', $this->registry() ) );
+		$settings = WC_ESM_Shipment_Settings::settings_for( 'testcarrier', $this->registry() );
+
+		$this->assertSame( '', $settings['api_key'] );
+		$this->assertSame( '', $settings['registration_status'] );
+		$this->assertSame( 'customer_completed_order', $settings['tracking_emails'] );
+		$this->assertStringContainsString( '{tracking_link}', $settings['tracking_template'] );
 	}
 
 	/**
@@ -383,19 +389,21 @@ class Test_Shipment_Settings extends WC_ESM_Test_Case {
 	}
 
 	/**
-	 * A shop that saved the screen once has empty strings stored for every
-	 * field it left alone. Those must not shadow a default, or the shop
-	 * address would never reach the sender fields of an existing install.
+	 * A value the shop emptied stays empty, on the screen and where it
+	 * applies: an empty tracking sentence is how a shop turns it off, and
+	 * the screen showing the default instead wrote it back on the next save.
 	 *
 	 * @return void
 	 */
-	public function test_an_empty_saved_value_falls_back_to_the_default() {
+	public function test_an_emptied_value_stays_empty() {
 		$GLOBALS['wc_esm_options']['wc_esm_testcarrier_tracking_template'] = '';
 		$_GET['group'] = 'automation';
 
+		$this->assertSame( '', WC_ESM_Shipment_Settings::settings_for( 'testcarrier', $this->registry() )['tracking_template'] );
+
 		foreach ( WC_ESM_Shipment_Settings::get_settings( array(), 'wc_esm_testcarrier', $this->registry() ) as $field ) {
 			if ( isset( $field['id'] ) && 'wc_esm_testcarrier_tracking_template' === $field['id'] ) {
-				$this->assertSame( $field['default'], $field['value'] );
+				$this->assertSame( '', $field['value'] );
 
 				return;
 			}

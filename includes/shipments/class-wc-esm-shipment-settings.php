@@ -187,7 +187,11 @@ class WC_ESM_Shipment_Settings {
 	}
 
 	/**
-	 * One carrier's stored settings.
+	 * One carrier's settings, as the screen shows them and as they apply.
+	 *
+	 * One rule, for both: what the shop stored wins, an empty value included
+	 * - emptying the tracking sentence is how a shop turns it off - and a
+	 * field's default applies only where nothing was ever stored.
 	 *
 	 * @param string                        $provider_id Provider id.
 	 * @param WC_ESM_Shipment_Registry|null $registry    Registry, defaulting to the singleton.
@@ -202,9 +206,18 @@ class WC_ESM_Shipment_Settings {
 			return array();
 		}
 
-		$settings = self::legacy_settings_for( $provider_id );
+		$fields   = self::fields_for( $provider );
+		$settings = array_merge(
+			array_map(
+				static function ( $field ) {
+					return isset( $field['default'] ) ? $field['default'] : '';
+				},
+				$fields
+			),
+			self::legacy_settings_for( $provider_id )
+		);
 
-		foreach ( array_keys( self::fields_for( $provider ) ) as $key ) {
+		foreach ( array_keys( $fields ) as $key ) {
 			$stored = get_option( self::option_key( $provider_id, $key ), null );
 
 			if ( null !== $stored && false !== $stored ) {
@@ -414,14 +427,8 @@ class WC_ESM_Shipment_Settings {
 				continue;
 			}
 
-			$default = isset( $field['default'] ) ? $field['default'] : '';
-
-			// A shop that saved this screen once has an empty string stored
-			// for every field it left alone; those must not shadow a default,
-			// or the shop's own address would never reach the sender fields
-			// of an existing install.
-			$field['id']    = sprintf( 'wc_esm_%s_%s', $id, $key );
-			$field['value'] = isset( $saved[ $key ] ) && '' !== $saved[ $key ] ? $saved[ $key ] : $default;
+			$field['id']    = self::option_key( $id, $key );
+			$field['value'] = $saved[ $key ];
 
 			if ( 'multiselect' === $field['type'] ) {
 				$field['value'] = is_array( $field['value'] )
