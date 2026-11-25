@@ -154,12 +154,13 @@ class WC_ESM_Order_Snapshot {
 					'phone' => self::recipient_phone( $order->get_billing_phone(), method_exists( $order, 'get_shipping_phone' ) ? $order->get_shipping_phone() : '' ),
 					'email' => $order->get_billing_email(),
 				),
-				'address'      => array(
-					'street'    => $order->get_shipping_address_1(),
-					'house'     => $order->get_shipping_address_2(),
-					'city'      => $order->get_shipping_city(),
-					'postcode'  => $order->get_shipping_postcode(),
-					'country'   => $order->get_shipping_country(),
+				'address'      => array_merge(
+					self::street_lines( $order->get_shipping_address_1(), $order->get_shipping_address_2() ),
+					array(
+						'city'      => $order->get_shipping_city(),
+						'postcode'  => $order->get_shipping_postcode(),
+						'country'   => $order->get_shipping_country(),
+					)
 				),
 				'weight'       => self::weight_of( $order ),
 				'cod_amount'   => self::cod_of( $order ),
@@ -245,6 +246,38 @@ class WC_ESM_Order_Snapshot {
 		}
 
 		return $weight > 0 ? round( $weight, 3 ) : 0.5;
+	}
+
+	/**
+	 * Street, house number and apartment out of WooCommerce's two lines.
+	 *
+	 * The carriers want the three apart; WooCommerce has the street with its
+	 * number on the first line and the apartment, if any, on the second. A
+	 * customer who put the house number on the second line, under a first
+	 * line with none, gets it read as the house number.
+	 *
+	 * @param string $line_1 Address line 1.
+	 * @param string $line_2 Address line 2.
+	 *
+	 * @return array street, house and apartment.
+	 */
+	public static function street_lines( $line_1, $line_2 ) {
+		$street = WC_ESM_Shop_Address::split_street( $line_1 );
+		$second = trim( (string) $line_2 );
+
+		if ( '' === $street['house'] && preg_match( '/^\d/u', $second ) ) {
+			return array(
+				'street'    => $street['street'],
+				'house'     => $second,
+				'apartment' => '',
+			);
+		}
+
+		return array(
+			'street'    => $street['street'],
+			'house'     => $street['house'],
+			'apartment' => $second,
+		);
 	}
 
 	/**

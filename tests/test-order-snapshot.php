@@ -5,6 +5,7 @@
  * @package Estonian_Shipping_Methods_For_WooCommerce
  */
 
+require_once WC_ESM_PLUGIN_DIR . '/includes/shipments/class-wc-esm-shop-address.php';
 require_once WC_ESM_PLUGIN_DIR . '/includes/shipments/class-wc-esm-order-snapshot.php';
 
 /**
@@ -234,5 +235,50 @@ class Test_Order_Snapshot extends WC_ESM_Test_Case {
 		$this->assertSame( '+37255512345', WC_ESM_Order_Snapshot::recipient_phone( '', '+37255512345' ) );
 		$this->assertSame( '+3725001', WC_ESM_Order_Snapshot::recipient_phone( '+3725001', '+37255512345' ) );
 		$this->assertSame( '', WC_ESM_Order_Snapshot::recipient_phone( '', '' ) );
+	}
+
+	/**
+	 * The house number comes off the first line and the second line is the
+	 * apartment - not the other way round, which sent the apartment to DPD
+	 * and Omniva as the house number.
+	 *
+	 * @return void
+	 */
+	public function test_the_street_lines_are_split_into_street_house_and_apartment() {
+		$this->assertSame(
+			array(
+				'street'    => 'Tartu mnt',
+				'house'     => '24/2',
+				'apartment' => '15',
+			),
+			WC_ESM_Order_Snapshot::street_lines( 'Tartu mnt 24/2', '15' )
+		);
+	}
+
+	/**
+	 * A first line without a number and a number on the second: that number
+	 * is the house.
+	 *
+	 * @return void
+	 */
+	public function test_a_house_number_on_the_second_line_is_the_house() {
+		$this->assertSame(
+			array(
+				'street'    => 'Pikk',
+				'house'     => '12',
+				'apartment' => '',
+			),
+			WC_ESM_Order_Snapshot::street_lines( 'Pikk', '12' )
+		);
+	}
+
+	/**
+	 * A second line that is not a number stays the apartment.
+	 *
+	 * @return void
+	 */
+	public function test_words_on_the_second_line_stay_the_apartment() {
+		$this->assertSame( 'krt 4', WC_ESM_Order_Snapshot::street_lines( 'Pikk 12', 'krt 4' )['apartment'] );
+		$this->assertSame( '', WC_ESM_Order_Snapshot::street_lines( 'Pikk 12', '' )['apartment'] );
 	}
 }
