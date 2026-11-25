@@ -93,7 +93,8 @@ class Test_Pdf_Merger extends WC_ESM_Test_Case {
 	public function test_two_labels_become_one_file() {
 		$merged = WC_ESM_Pdf_Merger::merge( array( $this->pdf( 1 ), $this->pdf( 1 ) ) );
 
-		$this->assertSame( 2, $this->pages( $merged ) );
+		$this->assertSame( 2, $this->pages( $merged['pdf'] ) );
+		$this->assertSame( array(), $merged['dropped'] );
 	}
 
 	/**
@@ -105,7 +106,7 @@ class Test_Pdf_Merger extends WC_ESM_Test_Case {
 	public function test_every_page_of_every_label_survives() {
 		$merged = WC_ESM_Pdf_Merger::merge( array( $this->pdf( 1 ), $this->pdf( 2 ) ) );
 
-		$this->assertSame( 3, $this->pages( $merged ) );
+		$this->assertSame( 3, $this->pages( $merged['pdf'] ) );
 	}
 
 	/**
@@ -117,7 +118,7 @@ class Test_Pdf_Merger extends WC_ESM_Test_Case {
 	public function test_a_single_label_is_handed_back_untouched() {
 		$one = $this->pdf( 1 );
 
-		$this->assertSame( $one, WC_ESM_Pdf_Merger::merge( array( $one ) ) );
+		$this->assertSame( $one, WC_ESM_Pdf_Merger::merge( array( $one ) )['pdf'] );
 	}
 
 	/**
@@ -126,7 +127,7 @@ class Test_Pdf_Merger extends WC_ESM_Test_Case {
 	 * @return void
 	 */
 	public function test_nothing_to_merge_is_empty() {
-		$this->assertSame( '', WC_ESM_Pdf_Merger::merge( array() ) );
+		$this->assertSame( '', WC_ESM_Pdf_Merger::merge( array() )['pdf'] );
 	}
 
 	/**
@@ -137,8 +138,24 @@ class Test_Pdf_Merger extends WC_ESM_Test_Case {
 	 * @return void
 	 */
 	public function test_a_bad_file_is_skipped_not_fatal() {
-		$merged = WC_ESM_Pdf_Merger::merge( array( $this->pdf( 1 ), '<html>error</html>', $this->pdf( 1 ) ) );
+		$merged = WC_ESM_Pdf_Merger::merge(
+			array(
+				'a' => $this->pdf( 1 ),
+				'b' => '<html>error</html>',
+				'c' => $this->pdf( 1 ),
+			)
+		);
 
-		$this->assertSame( 2, $this->pages( $merged ) );
+		$this->assertSame( 2, $this->pages( $merged['pdf'] ) );
+		$this->assertSame( array( 'b' ), $merged['dropped'] );
+	}
+
+	/**
+	 * An empty answer counts as left out, not as nothing to report.
+	 *
+	 * @return void
+	 */
+	public function test_an_empty_document_is_reported_as_left_out() {
+		$this->assertSame( array( 'x' ), WC_ESM_Pdf_Merger::merge( array( 'x' => '' ) )['dropped'] );
 	}
 }

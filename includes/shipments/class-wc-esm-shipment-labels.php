@@ -69,10 +69,11 @@ class WC_ESM_Shipment_Labels {
 	 */
 	public static function collect( $orders, $registry ) {
 		$pdfs     = array();
+		$fetched  = array();
 		$printed  = 0;
 		$problems = array();
 
-		foreach ( self::group( $orders, $registry ) as $group ) {
+		foreach ( self::group( $orders, $registry ) as $id => $group ) {
 			$provider = $group['provider'];
 
 			if ( ! $provider->supports( 'labels' ) ) {
@@ -110,11 +111,32 @@ class WC_ESM_Shipment_Labels {
 				continue;
 			}
 
-			foreach ( self::documents( $result ) as $pdf ) {
-				$pdfs[] = $pdf;
+			foreach ( self::documents( $result ) as $index => $pdf ) {
+				$pdfs[ $id . ':' . $index ] = $pdf;
 			}
 
 			self::record_parcel_numbers( $group['orders'], (array) $result->get( 'barcodes_by_ref', array() ) );
+
+			$fetched[ $id ] = $group;
+		}
+
+		$merged = WC_ESM_Pdf_Merger::merge( $pdfs );
+		$short  = array();
+
+		foreach ( $merged['dropped'] as $key ) {
+			$short[ strstr( $key, ':', true ) ] = true;
+		}
+
+		foreach ( $fetched as $id => $group ) {
+			if ( isset( $short[ $id ] ) ) {
+				$problems[] = sprintf(
+					/* translators: %s: carrier name. */
+					__( '%s: some labels could not be put in the file and were not printed. Print them again one order at a time.', 'wc-estonian-shipping-methods' ),
+					$group['provider']->get_title()
+				);
+
+				continue;
+			}
 
 			// Only the orders whose labels were in the request: an unsent
 			// order in the same group has nothing printed for it.
@@ -128,7 +150,7 @@ class WC_ESM_Shipment_Labels {
 		}
 
 		return array(
-			'pdf'      => WC_ESM_Pdf_Merger::merge( $pdfs ),
+			'pdf'      => $merged['pdf'],
 			'printed'  => $printed,
 			'problems' => $problems,
 		);

@@ -39,45 +39,64 @@ class WC_ESM_Pdf_Merger {
 	 */
 	public static function missing_notice() {
 		return __(
-			'Estonian Shipping Methods: labels from more than one carrier cannot be merged into a single PDF until the PDF library is installed. Run composer install in the plugin directory. Printing one carrier at a time works either way.',
+			'Estonian Shipping Methods: labels that come in more than one file cannot be merged into a single PDF until the PDF library is installed. Run composer install in the plugin directory. Until then only the first file prints, and the rest are named as not printed.',
 			'wc-estonian-shipping-methods'
 		);
 	}
 
 	/**
-	 * Merge PDFs into one.
+	 * Merge PDFs into one, and say which did not make it in.
 	 *
-	 * @param array $pdfs PDF documents, as bytes.
+	 * A document left out is reported rather than lost quietly: the labels
+	 * in it were never printed, and the caller must not mark them so.
 	 *
-	 * @return string The merged document, or an empty string when there was
-	 *                nothing to merge.
+	 * @param array $pdfs PDF documents, as bytes, keyed however the caller
+	 *                    likes.
+	 *
+	 * @return array pdf: the merged document, '' when nothing made it in;
+	 *               dropped: the keys of the documents left out.
 	 */
 	public static function merge( $pdfs ) {
-		$pdfs = array_values( array_filter( (array) $pdfs ) );
+		$pdfs    = (array) $pdfs;
+		$usable  = array_filter( $pdfs, 'strlen' );
+		$dropped = array_keys( array_diff_key( $pdfs, $usable ) );
 
-		if ( ! $pdfs ) {
-			return '';
+		if ( ! $usable ) {
+			return array(
+				'pdf'     => '',
+				'dropped' => $dropped,
+			);
 		}
 
 		// One label is handed back as it came. Re-encoding a carrier's own
 		// PDF risks losing something for no gain, and this is the common
 		// case: most orders are one parcel with one carrier.
-		if ( 1 === count( $pdfs ) || ! self::is_available() ) {
-			return $pdfs[0];
+		if ( 1 === count( $usable ) || ! self::is_available() ) {
+			$first = array_key_first( $usable );
+
+			return array(
+				'pdf'     => $usable[ $first ],
+				'dropped' => array_merge( $dropped, array_values( array_diff( array_keys( $usable ), array( $first ) ) ) ),
+			);
 		}
 
 		$merged = new \setasign\Fpdi\Fpdi();
 		$added  = 0;
 
-		foreach ( $pdfs as $pdf ) {
-			$added += self::append( $merged, $pdf );
+		foreach ( $usable as $key => $pdf ) {
+			$pages = self::append( $merged, $pdf );
+
+			if ( 0 === $pages ) {
+				$dropped[] = $key;
+			}
+
+			$added += $pages;
 		}
 
-		if ( 0 === $added ) {
-			return $pdfs[0];
-		}
-
-		return $merged->Output( 'S' );
+		return array(
+			'pdf'     => $added ? $merged->Output( 'S' ) : '',
+			'dropped' => $dropped,
+		);
 	}
 
 	/**

@@ -195,7 +195,19 @@ class WC_ESM_Labelling_Provider extends WC_ESM_Shipment_Provider {
 	public function fetch_labels( $refs ) {
 		$this->asked_for = $refs;
 
-		return $this->answer ? $this->answer : WC_ESM_Shipment_Result::success( array( 'pdf' => '%PDF-' . $this->id ) );
+		return $this->answer ? $this->answer : WC_ESM_Shipment_Result::success( array( 'pdf' => self::pdf() ) );
+	}
+
+	/**
+	 * A real one-page PDF, so merging it is merging and not skipping.
+	 *
+	 * @return string
+	 */
+	public static function pdf() {
+		$pdf = new \setasign\Fpdi\Fpdi();
+		$pdf->AddPage();
+
+		return $pdf->Output( 'S' );
 	}
 }
 
@@ -335,7 +347,7 @@ class Test_Shipment_Labels extends WC_ESM_Test_Case {
 			$registry
 		);
 
-		$this->assertSame( '%PDF-other', $outcome['pdf'] );
+		$this->assertSame( WC_ESM_Labelling_Provider::pdf(), $outcome['pdf'] );
 		$this->assertSame( 1, $outcome['printed'] );
 		$this->assertStringContainsString( 'Smartposti was down.', $outcome['problems'][0] );
 	}
@@ -469,5 +481,25 @@ class Test_Shipment_Labels extends WC_ESM_Test_Case {
 		WC_ESM_Shipment_Labels::collect( array( $order ), $registry );
 
 		$this->assertFalse( WC_ESM_Shipment::label_printed( $order ) );
+	}
+
+	/**
+	 * A label that did not make it into the file was not printed: its orders
+	 * are left unmarked, and the shop is told.
+	 *
+	 * @return void
+	 */
+	public function test_a_label_left_out_of_the_file_is_not_marked_printed() {
+		list( $registry, $one, $two ) = $this->two_carriers();
+		$one->answer                  = WC_ESM_Shipment_Result::success( array( 'pdf' => '<html>error</html>' ) );
+		$left_out                     = new WC_ESM_Shipped_Order( 'labeller_method', array( 'r1' ), 1 );
+		$printed                      = new WC_ESM_Shipped_Order( 'other_method', array( 'r2' ), 2 );
+
+		$outcome = WC_ESM_Shipment_Labels::collect( array( $left_out, $printed ), $registry );
+
+		$this->assertFalse( WC_ESM_Shipment::label_printed( $left_out ) );
+		$this->assertTrue( WC_ESM_Shipment::label_printed( $printed ) );
+		$this->assertSame( 1, $outcome['printed'] );
+		$this->assertCount( 1, $outcome['problems'] );
 	}
 }
