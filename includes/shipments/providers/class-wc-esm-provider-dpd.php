@@ -377,17 +377,18 @@ class WC_ESM_Provider_Dpd extends WC_ESM_Shipment_Provider {
 	 * @param string $method   HTTP method.
 	 * @param array  $body     Request body.
 	 *
-	 * @return array
+	 * @return WC_ESM_Api_Response
 	 */
 	protected function authed( $endpoint, $method = 'POST', $body = array() ) {
 		$key   = WC_ESM_Dpd_Token::cache_key( self::host_for( $this->get_setting( 'country', 'EE' ) ), $this->get_setting( 'username' ) );
 		$token = WC_ESM_Dpd_Token::stored( $key );
 
 		if ( '' === $token ) {
-			$token = $this->log_in( $key );
+			$login = $this->log_in( $key );
+			$token = self::token_in( $login );
 
 			if ( '' === $token ) {
-				return new WC_ESM_Api_Response( 401, '' );
+				return self::failed_login( $login );
 			}
 		}
 
@@ -398,10 +399,13 @@ class WC_ESM_Provider_Dpd extends WC_ESM_Shipment_Provider {
 		}
 
 		WC_ESM_Dpd_Token::forget( $key );
-		$token = $this->log_in( $key );
+		$login = $this->log_in( $key );
+		$token = self::token_in( $login );
 
 		if ( '' === $token ) {
-			return $response;
+			// DPD that is down says so; DPD that refused the password again
+			// answers with the refusal of the work itself.
+			return $login->ok() || $login->is( 401 ) ? $response : $login;
 		}
 
 		return $this->call( $endpoint, $method, $body, $token );
@@ -431,7 +435,7 @@ class WC_ESM_Provider_Dpd extends WC_ESM_Shipment_Provider {
 	 *
 	 * @param string $key Cache key to remember it under.
 	 *
-	 * @return string Empty when DPD refused.
+	 * @return WC_ESM_Api_Response DPD's answer, token in it when it gave one.
 	 */
 	protected function log_in( $key ) {
 		$response = $this->client()->post(
@@ -447,14 +451,40 @@ class WC_ESM_Provider_Dpd extends WC_ESM_Shipment_Provider {
 			)
 		);
 
-		if ( ! $response->ok() || '' === (string) $response->get( 'token', '' ) ) {
-			return '';
+		$token = self::token_in( $response );
+
+		if ( '' !== $token ) {
+			WC_ESM_Dpd_Token::remember( $key, $token );
 		}
 
-		$token = (string) $response->get( 'token' );
-		WC_ESM_Dpd_Token::remember( $key, $token );
+		return $response;
+	}
 
-		return $token;
+	/**
+	 * The token in a login answer, '' when there is none.
+	 *
+	 * @param WC_ESM_Api_Response $login DPD's answer to logging in.
+	 *
+	 * @return string
+	 */
+	protected static function token_in( $login ) {
+		return $login->ok() ? (string) $login->get( 'token', '' ) : '';
+	}
+
+	/**
+	 * What to answer when logging in got no token.
+	 *
+	 * DPD unreachable or failing is reported as that, not as a refused
+	 * password: a shopkeeper sent to check the password while DPD is down
+	 * goes looking in the wrong place. Only a refusal, or an answer with no
+	 * token in it, reads as credentials.
+	 *
+	 * @param WC_ESM_Api_Response $login DPD's answer to logging in.
+	 *
+	 * @return WC_ESM_Api_Response
+	 */
+	protected static function failed_login( $login ) {
+		return $login->ok() ? new WC_ESM_Api_Response( 401, '' ) : $login;
 	}
 
 	/**

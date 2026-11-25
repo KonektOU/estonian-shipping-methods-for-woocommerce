@@ -595,4 +595,20 @@ class Test_Provider_Dpd extends WC_ESM_Test_Case {
 		$this->assertTrue( $provider->track_parcels( array( 'P1', 'P2', 'P3' ) )->is_failure() );
 		$this->assertCount( 2, $provider->fake->calls );
 	}
+
+	/**
+	 * DPD failing to log anyone in is reported as DPD failing, not as a
+	 * refused password the shopkeeper would go and check for nothing.
+	 *
+	 * @return void
+	 */
+	public function test_dpd_down_at_login_is_not_a_password_problem() {
+		$provider = $this->provider( array( array( 503, array() ) ) );
+
+		$result = $provider->register( WC_ESM_Order_Snapshot::make( $this->snapshot() ) );
+
+		$this->assertTrue( $result->is_failure() );
+		$this->assertStringContainsString( '503', $result->get_message() );
+		$this->assertStringNotContainsString( '401', $result->get_message() );
+	}
 }
