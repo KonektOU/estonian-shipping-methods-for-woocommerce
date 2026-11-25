@@ -72,9 +72,10 @@ class WC_ESM_Cleveron_Migration {
 	 * @return void
 	 */
 	protected static function queue() {
+		// Action Scheduler ships with WooCommerce. Running the batches here
+		// instead would be the uncapped loop on an admin page this class
+		// exists to avoid.
 		if ( ! function_exists( 'as_schedule_single_action' ) ) {
-			self::run_batch();
-
 			return;
 		}
 
@@ -99,13 +100,47 @@ class WC_ESM_Cleveron_Migration {
 						'compare' => 'EXISTS',
 					),
 					array(
+						'key'     => self::OLD_META,
+						'value'   => '',
+						'compare' => '!=',
+					),
+					array(
 						'key'     => WC_ESM_Shipment::LABEL_REFS,
+						'compare' => 'NOT EXISTS',
+					),
+					// An order the new code registered is not one to carry
+					// across; asking only for those that are makes every row a
+					// batch brings one that moves, so the batches end.
+					array(
+						'key'     => WC_ESM_Shipment::BARCODES,
 						'compare' => 'NOT EXISTS',
 					),
 				),
 			)
 		);
 
+		if ( self::migrate_batch( $orders ) ) {
+			self::queue();
+
+			return;
+		}
+
+		// Nothing left. The marker is what stops this being asked again on
+		// every admin page for the rest of the shop's life.
+		update_option( self::STATE, 'done' );
+		self::log( 'Cleveron order migration finished.' );
+	}
+
+	/**
+	 * Carry a batch across.
+	 *
+	 * @param array $orders Orders the batch query found.
+	 *
+	 * @return bool Whether another batch may be waiting: this one was full
+	 *              and moved. A batch that moved nothing is the end too, or
+	 *              rows that cannot move would be asked for forever.
+	 */
+	public static function migrate_batch( $orders ) {
 		$migrated = 0;
 
 		foreach ( $orders as $order ) {
@@ -116,15 +151,9 @@ class WC_ESM_Cleveron_Migration {
 
 		if ( $migrated > 0 ) {
 			self::log( sprintf( 'Migrated %d Cleveron orders onto the shared shipment keys.', $migrated ) );
-			self::queue();
-
-			return;
 		}
 
-		// Nothing left. The marker is what stops this being asked again on
-		// every admin page for the rest of the shop's life.
-		update_option( self::STATE, 'done' );
-		self::log( 'Cleveron order migration finished.' );
+		return $migrated > 0 && count( $orders ) >= self::BATCH;
 	}
 
 	/**

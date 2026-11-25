@@ -114,4 +114,45 @@ class Test_Cleveron_Migration extends WC_ESM_Test_Case {
 		$this->assertFalse( WC_ESM_Cleveron_Migration::migrate_order( $order ) );
 		$this->assertSame( array( 'cl-9' ), WC_ESM_Shipment::label_refs( $order ) );
 	}
+
+	/**
+	 * A full batch that moved asks for the next one.
+	 *
+	 * @return void
+	 */
+	public function test_a_full_batch_asks_for_the_next() {
+		$orders = array();
+
+		for ( $i = 0; $i < WC_ESM_Cleveron_Migration::BATCH; $i++ ) {
+			$orders[] = $this->old_order( 'cl-' . $i );
+		}
+
+		$this->assertTrue( WC_ESM_Cleveron_Migration::migrate_batch( $orders ) );
+	}
+
+	/**
+	 * A batch shorter than full was the last one, even though it moved rows:
+	 * there is nothing behind it.
+	 *
+	 * @return void
+	 */
+	public function test_a_short_batch_is_the_last() {
+		$this->assertFalse( WC_ESM_Cleveron_Migration::migrate_batch( array( $this->old_order() ) ) );
+	}
+
+	/**
+	 * A batch in which nothing could move ends the work rather than asking
+	 * for the same rows again and again.
+	 *
+	 * @return void
+	 */
+	public function test_a_batch_that_moved_nothing_ends_the_work() {
+		$orders = array();
+
+		for ( $i = 0; $i < WC_ESM_Cleveron_Migration::BATCH; $i++ ) {
+			$orders[] = $this->old_order( '' );
+		}
+
+		$this->assertFalse( WC_ESM_Cleveron_Migration::migrate_batch( $orders ) );
+	}
 }
