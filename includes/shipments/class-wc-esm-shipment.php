@@ -101,8 +101,8 @@ class WC_ESM_Shipment {
 			return;
 		}
 
-		$order->update_meta_data( self::BARCODES, self::as_list( $result->get( 'barcodes', array() ) ) );
-		$order->update_meta_data( self::LABEL_REFS, self::as_list( $result->get( 'label_refs', array() ) ) );
+		self::write_list( $order, self::BARCODES, $result->get( 'barcodes', array() ) );
+		self::write_list( $order, self::LABEL_REFS, $result->get( 'label_refs', array() ) );
 		$order->delete_meta_data( self::ERROR );
 		$order->save();
 	}
@@ -191,6 +191,29 @@ class WC_ESM_Shipment {
 	 */
 	protected static function list_meta( $order, $key ) {
 		return self::as_list( $order->get_meta( $key ) );
+	}
+
+	/**
+	 * Store a list, or nothing at all when it is empty.
+	 *
+	 * An empty list stored is still a key that exists, and the delivery
+	 * poller finds its orders by the barcode key existing: Cleveron's orders,
+	 * which never have a barcode, would be loaded on every run for nothing.
+	 *
+	 * @param WC_Order $order Order.
+	 * @param string   $key   Meta key.
+	 * @param mixed    $value List.
+	 *
+	 * @return void
+	 */
+	protected static function write_list( $order, $key, $value ) {
+		$list = self::as_list( $value );
+
+		if ( $list ) {
+			$order->update_meta_data( $key, $list );
+		} else {
+			$order->delete_meta_data( $key );
+		}
 	}
 
 	/**

@@ -320,4 +320,35 @@ class Test_Delivery extends WC_ESM_Test_Case {
 		$this->assertSame( array(), $groups );
 		$this->assertSame( array(), WC_ESM_Delivery_Poller::plan( array( $this->order() ), $this->registry( $silent ) ) );
 	}
+
+	/**
+	 * An order whose carrier reports no deliveries is finished, so the hourly
+	 * query stops bringing it back ahead of parcels that can be followed.
+	 *
+	 * @return void
+	 */
+	public function test_an_order_nobody_can_follow_is_finished() {
+		$order = $this->order();
+
+		WC_ESM_Delivery_Poller::poll( array( $order ), $this->registry( new WC_ESM_Capable_Provider() ), self::NOW );
+
+		$this->assertTrue( WC_ESM_Delivery::is_finished( $order ) );
+	}
+
+	/**
+	 * An order with no barcode yet is diaried, not finished: DPD's parcel
+	 * numbers arrive with the label, and then it can be followed.
+	 *
+	 * @return void
+	 */
+	public function test_an_order_without_a_barcode_yet_is_diaried() {
+		$provider = new WC_ESM_Reporting_Provider();
+		$order    = $this->order( array() );
+
+		WC_ESM_Delivery_Poller::poll( array( $order ), $this->registry( $provider ), self::NOW );
+
+		$this->assertFalse( WC_ESM_Delivery::is_finished( $order ) );
+		$this->assertGreaterThan( self::NOW, $order->meta[ WC_ESM_Delivery::NEXT_CHECK ] );
+		$this->assertSame( array(), $provider->asked );
+	}
 }

@@ -290,4 +290,19 @@ class Test_Shipment extends WC_ESM_Test_Case {
 		$this->assertSame( 1794834096, $order->meta[ WC_ESM_Shipment::LABEL_PRINTED ] );
 		$this->assertSame( 1, $order->saves );
 	}
+
+	/**
+	 * An empty list is not stored: a stored empty list is still a key that
+	 * exists, and the delivery poller finds its orders by that key.
+	 *
+	 * @return void
+	 */
+	public function test_an_empty_list_is_not_stored() {
+		$order = new WC_ESM_Fake_Order();
+
+		WC_ESM_Shipment::record( $order, WC_ESM_Shipment_Result::success( array( 'label_refs' => array( 'cl-1' ) ) ) );
+
+		$this->assertArrayNotHasKey( WC_ESM_Shipment::BARCODES, $order->meta );
+		$this->assertSame( array( 'cl-1' ), $order->meta[ WC_ESM_Shipment::LABEL_REFS ] );
+	}
 }

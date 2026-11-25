@@ -90,7 +90,13 @@ class WC_ESM_Delivery_Poller {
 	 * @return int How many carriers were asked.
 	 */
 	public static function poll( $orders, $registry, $now ) {
-		$asked = 0;
+		$asked  = 0;
+		$orders = array_filter(
+			(array) $orders,
+			static function ( $order ) use ( $registry, $now ) {
+				return ! self::set_aside( $order, $registry, $now );
+			}
+		);
 
 		foreach ( self::plan( $orders, $registry ) as $group ) {
 			foreach ( $group['first_seen'] as $order ) {
@@ -126,6 +132,46 @@ class WC_ESM_Delivery_Poller {
 		}
 
 		return $asked;
+	}
+
+	/**
+	 * Take an order that cannot be followed out of the coming runs.
+	 *
+	 * The query finds orders by their barcode key, so whatever it brings that
+	 * nobody can ask about would otherwise come back every hour, oldest
+	 * first, and push the parcels that can be followed past the run's cap.
+	 * An order whose carrier reports no deliveries - or that no carrier here
+	 * carries any more - is finished. One with no barcode yet is diaried
+	 * like a new one: DPD's parcel numbers arrive with the label.
+	 *
+	 * @param WC_Order                 $order    Order.
+	 * @param WC_ESM_Shipment_Registry $registry Registry.
+	 * @param int                      $now      Now.
+	 *
+	 * @return bool Whether it was set aside.
+	 */
+	protected static function set_aside( $order, $registry, $now ) {
+		if ( WC_ESM_Delivery::is_finished( $order ) ) {
+			return true;
+		}
+
+		$provider = $registry->provider_for_order( $order );
+
+		if ( ! $provider || ! $provider->supports( 'delivery' ) ) {
+			$order->update_meta_data( WC_ESM_Delivery::FINISHED, $now );
+			$order->save();
+
+			return true;
+		}
+
+		if ( ! WC_ESM_Shipment::barcodes( $order ) ) {
+			$order->update_meta_data( WC_ESM_Delivery::NEXT_CHECK, $now + WC_ESM_Delivery::interval( '', self::age( $order, $now ) ) );
+			$order->save();
+
+			return true;
+		}
+
+		return false;
 	}
 
 	/**
