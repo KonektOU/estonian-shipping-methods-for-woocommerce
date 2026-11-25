@@ -46,6 +46,31 @@ class WC_ESM_Omniva_Test_Provider extends WC_ESM_Provider_Omniva {
 }
 
 /**
+ * A client that answers once and then the request dies, as a timeout or a
+ * fatal error would end it.
+ */
+class WC_ESM_Dying_Client extends WC_ESM_Fake_Client {
+
+	/**
+	 * Answer the first call, die on the next.
+	 *
+	 * @param string       $method   HTTP method.
+	 * @param string       $endpoint Endpoint.
+	 * @param array|string $body     Body.
+	 * @param array        $headers  Headers.
+	 *
+	 * @return WC_ESM_Api_Response
+	 */
+	public function request( $method, $endpoint, $body = null, $headers = array() ) {
+		if ( $this->calls ) {
+			throw new RuntimeException( 'The request died.' );
+		}
+
+		return parent::request( $method, $endpoint, $body, $headers );
+	}
+}
+
+/**
  * Tests for WC_ESM_Provider_Omniva.
  */
 class Test_Provider_Omniva extends WC_ESM_Test_Case {
@@ -379,5 +404,34 @@ class Test_Provider_Omniva extends WC_ESM_Test_Case {
 		$this->stub_options();
 
 		$this->assertTrue( $this->provider( array( array( 429, array() ) ) )->track_parcels( array( 'CE1' ) )->is_failure() );
+	}
+
+	/**
+	 * Events already read are kept even when the run dies before it ends:
+	 * the cursor has moved past them, so the feed will not give them again.
+	 *
+	 * @return void
+	 */
+	public function test_events_read_survive_a_run_that_dies() {
+		$this->stub_options();
+
+		$page = array();
+
+		for ( $i = 1; $i <= WC_ESM_Provider_Omniva::FEED_PAGE; $i++ ) {
+			$page[] = $this->event( $i, 'CE' . $i, 'TRT_SHIPMENT_DELIVERED' );
+		}
+
+		$provider       = $this->provider();
+		$provider->fake = new WC_ESM_Dying_Client( array( array( 200, array( 'content' => $page ) ) ) );
+
+		try {
+			$provider->track_parcels( array( 'NOT-IN-THE-FEED' ) );
+			$this->fail( 'The run was meant to die.' );
+		} catch ( RuntimeException $e ) {
+			$buffer = $GLOBALS['wc_esm_options'][ WC_ESM_Provider_Omniva::FEED_BUFFER ];
+
+			$this->assertSame( WC_ESM_Delivery::DELIVERED, $buffer['CE1']['state'] );
+			$this->assertSame( WC_ESM_Provider_Omniva::FEED_PAGE, $GLOBALS['wc_esm_options'][ WC_ESM_Provider_Omniva::FEED_CURSOR ] );
+		}
 	}
 }

@@ -393,6 +393,9 @@ class WC_ESM_Provider_Omniva extends WC_ESM_Shipment_Provider {
 				);
 			}
 
+			// Saved together, page by page: the cursor moved past these events
+			// for good, so a run that dies after this must still have them.
+			update_option( self::FEED_BUFFER, $buffer, false );
 			update_option( self::FEED_CURSOR, $cursor, false );
 
 			// The cursor moved, so the same query now asks for what follows.
