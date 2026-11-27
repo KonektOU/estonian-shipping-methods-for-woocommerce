@@ -99,6 +99,8 @@ abstract class WC_Estonian_Shipping_Method_Terminals extends WC_Estonian_Shippin
 		// Show selected terminal in admin order review
 		// and since WC 3.3.0 in order preview.
 		add_action( 'woocommerce_admin_order_data_after_shipping_address', array( $this, 'show_selected_terminal' ), 20 );
+		add_action( 'woocommerce_process_shop_order_meta', array( $this, 'admin_save_order_terminal' ), 50, 2 );
+		add_filter( 'is_protected_meta', array( $this, 'protect_terminal_meta' ), 10, 2 );
 		add_filter( 'woocommerce_admin_order_preview_get_order_details', array( $this, 'show_selected_terminal_in_order_preview' ), 20, 2 );
 
 		// Add terminal selection dropdown and save it.
@@ -264,9 +266,125 @@ abstract class WC_Estonian_Shipping_Method_Terminals extends WC_Estonian_Shippin
 				$terminal .= '</div>';
 			}
 
+			$editable = 'woocommerce_admin_order_data_after_shipping_address' === current_filter() && current_user_can( 'edit_shop_orders' );
+
+			// On the order screen the name hides with the address when the
+			// pencil is clicked, and a terminal list shows in its place.
+			if ( $editable ) {
+				echo '<div class="address">';
+			}
+
 			// Allow manipulating output
 			echo apply_filters( 'wc_shipping_'. $this->id .'_selected_terminal', $terminal, $terminal_id, $terminal_name, current_filter() );
+
+			if ( $editable ) {
+				echo '</div>';
+				$this->admin_terminal_select( $terminal_id );
+			}
 		}
+	}
+
+	/**
+	 * The terminal list on the order screen, shown with the shipping
+	 * address fields when the address is being edited.
+	 *
+	 * @param string $terminal_id Terminal on the order now.
+	 *
+	 * @return void
+	 */
+	public function admin_terminal_select( $terminal_id ) {
+		$groups = $this->get_sorted_and_grouped_terminals();
+
+		if ( ! $groups ) {
+			return;
+		}
+
+		echo '<div class="edit_address" style="display:none;"><p class="form-field form-field-wide">';
+		printf( '<label for="%1$s">%2$s</label><select id="%1$s" name="%1$s" class="wc-enhanced-select" style="width:100%%;">', esc_attr( $this->field_name ), esc_html( $this->i18n_selected_terminal ) );
+
+		if ( ! $terminal_id ) {
+			echo '<option value="">' . esc_html__( 'Choose terminal', 'wc-estonian-shipping-methods' ) . '</option>';
+		}
+
+		foreach ( $groups as $group => $terminals ) {
+			printf( '<optgroup label="%s">', esc_attr( $group ) );
+
+			foreach ( $terminals as $terminal ) {
+				printf(
+					'<option value="%s"%s>%s</option>',
+					esc_attr( $terminal->place_id ),
+					selected( (string) $terminal->place_id, (string) $terminal_id, false ),
+					esc_html( $terminal->name )
+				);
+			}
+
+			echo '</optgroup>';
+		}
+
+		echo '</select></p></div>';
+	}
+
+	/**
+	 * Keep the terminal out of the order's Custom Fields box.
+	 *
+	 * The terminal list above is where it is changed. Listed there too, the
+	 * box posts the old value back with the order and WooCommerce saves it
+	 * after the new one, undoing the change.
+	 *
+	 * @param bool   $protected Whether the key is protected.
+	 * @param string $meta_key  Meta key.
+	 *
+	 * @return bool
+	 */
+	public function protect_terminal_meta( $protected, $meta_key ) {
+		return $protected || in_array( $meta_key, array( $this->field_name, $this->field_name . '_name' ), true );
+	}
+
+	/**
+	 * Save a terminal changed on the order screen.
+	 *
+	 * Only a terminal the carrier lists is taken, and the change is noted on
+	 * the order. A shipment already registered is not touched: the carrier
+	 * hears of the new terminal when the shipment is updated.
+	 *
+	 * @param int      $order_id Order id.
+	 * @param WC_Order $order    Order, where WooCommerce passes it.
+	 *
+	 * @return void
+	 */
+	public function admin_save_order_terminal( $order_id, $order = null ) {
+		// WooCommerce checked its own nonce before running this action.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( ! isset( $_POST[ $this->field_name ] ) || ! current_user_can( 'edit_shop_orders' ) ) {
+			return;
+		}
+
+		$order = $order instanceof WC_Order ? $order : wc_get_order( $order_id );
+
+		if ( ! $order || ! $order->has_shipping_method( $this->id ) ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$chosen   = sanitize_text_field( wp_unslash( $_POST[ $this->field_name ] ) );
+		$previous = (string) $order->get_meta( $this->field_name, true );
+
+		if ( '' === $chosen || $chosen === $previous || ! $this->get_terminal_name( $chosen ) ) {
+			return;
+		}
+
+		$old_name = $previous ? $this->get_order_terminal_name( $order ) : '';
+
+		$order->update_meta_data( $this->field_name, $chosen );
+		$this->store_order_terminal_name( $order, $chosen );
+		$order->add_order_note(
+			$old_name
+				/* translators: 1: old terminal, 2: new terminal */
+				? sprintf( __( 'Parcel terminal changed from %1$s to %2$s.', 'wc-estonian-shipping-methods' ), $old_name, $this->get_terminal_name( $chosen ) )
+				/* translators: %s: new terminal */
+				: sprintf( __( 'Parcel terminal set to %s.', 'wc-estonian-shipping-methods' ), $this->get_terminal_name( $chosen ) )
+		);
+		$order->save();
 	}
 
 	/**
