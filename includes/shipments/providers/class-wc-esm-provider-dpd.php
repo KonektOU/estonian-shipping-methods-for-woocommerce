@@ -128,7 +128,7 @@ class WC_ESM_Provider_Dpd extends WC_ESM_Shipment_Provider {
 	 *
 	 * @var array
 	 */
-	protected $features = array( 'labels', 'tracking', 'delivery', 'cod' );
+	protected $features = array( 'labels', 'tracking', 'delivery', 'cod', 'cancel' );
 
 	/**
 	 * Which portal answers for a country.
@@ -349,6 +349,32 @@ class WC_ESM_Provider_Dpd extends WC_ESM_Shipment_Provider {
 				'barcodes_by_ref' => $barcodes_by_ref,
 			)
 		);
+	}
+
+	/**
+	 * Cancel shipments DPD has not been handed yet.
+	 *
+	 * DPD deletes shipments by the id it gave them, several in one request
+	 * as a comma-separated list.
+	 *
+	 * @param array $refs Shipment ids.
+	 *
+	 * @return WC_ESM_Shipment_Result
+	 */
+	public function cancel( $refs ) {
+		$refs = array_values( array_filter( (array) $refs ) );
+
+		if ( ! $refs ) {
+			return WC_ESM_Shipment_Result::failure( __( 'There is nothing to cancel.', 'wc-estonian-shipping-methods' ) );
+		}
+
+		$response = $this->authed( 'shipments', 'DELETE', array( 'ids' => implode( ',', $refs ) ) );
+
+		if ( ! $response->ok() ) {
+			return $this->refusal( $response, $this->what_it_said( $response ) );
+		}
+
+		return WC_ESM_Shipment_Result::success( array( 'label_refs' => $refs ) );
 	}
 
 	/**

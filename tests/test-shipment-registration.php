@@ -468,4 +468,22 @@ class Test_Shipment_Registration extends WC_ESM_Test_Case {
 		$this->assertTrue( WC_ESM_Shipment::is_registered( $order ) );
 		$this->assertStringContainsString( 'Too late.', $order->notes[1] );
 	}
+
+	/**
+	 * The carrier is asked to cancel by the references it labels the
+	 * shipment by - DPD's shipment id, not its parcel numbers.
+	 *
+	 * @return void
+	 */
+	public function test_a_cancel_names_the_shipment_the_way_the_carrier_does() {
+		$order = $this->order();
+		$order->meta[ WC_ESM_Shipment::BARCODES ]   = array( 'P1', 'P2' );
+		$order->meta[ WC_ESM_Shipment::LABEL_REFS ] = array( 'ship-1' );
+		$provider = new WC_ESM_Answering_Provider();
+
+		WC_ESM_Shipment_Registration::cancel( $order, $provider );
+
+		$this->assertSame( array( 'ship-1' ), $provider->cancelled );
+		$this->assertStringContainsString( 'P1, P2', $order->notes[0] );
+	}
 }

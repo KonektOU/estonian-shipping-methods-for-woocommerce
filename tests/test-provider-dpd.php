@@ -148,6 +148,8 @@ class Test_Provider_Dpd extends WC_ESM_Test_Case {
 		$this->assertTrue( $provider->supports( 'labels' ) );
 		$this->assertTrue( $provider->supports( 'tracking' ) );
 		$this->assertFalse( $provider->supports( 'return' ) );
+		$this->assertTrue( $provider->supports( 'cancel' ) );
+		$this->assertFalse( $provider->supports( 'update' ) );
 	}
 
 	/**
@@ -610,5 +612,35 @@ class Test_Provider_Dpd extends WC_ESM_Test_Case {
 		$this->assertTrue( $result->is_failure() );
 		$this->assertStringContainsString( '503', $result->get_message() );
 		$this->assertStringNotContainsString( '401', $result->get_message() );
+	}
+
+	/**
+	 * A shipment is cancelled by the id DPD gave it, all in one request.
+	 *
+	 * @return void
+	 */
+	public function test_a_shipment_is_cancelled_by_its_id() {
+		$provider = $this->provider( array( $this->login(), array( 200, array() ) ) );
+
+		$result = $provider->cancel( array( 'ship-1', 'ship-2' ) );
+
+		$this->assertTrue( $result->is_success() );
+		$this->assertSame( 'DELETE', $provider->fake->calls[1]['method'] );
+		$this->assertSame( 'shipments', $provider->fake->endpoint( 1 ) );
+		$this->assertSame( array( 'ids' => 'ship-1,ship-2' ), $provider->fake->body( 1 ) );
+	}
+
+	/**
+	 * A cancel DPD refuses carries DPD's own words.
+	 *
+	 * @return void
+	 */
+	public function test_a_refused_cancel_carries_dpds_own_words() {
+		$provider = $this->provider( array( $this->login(), array( 400, array( 'message' => 'Shipment already picked up' ) ) ) );
+
+		$result = $provider->cancel( array( 'ship-1' ) );
+
+		$this->assertTrue( $result->is_failure() );
+		$this->assertStringContainsString( 'Shipment already picked up', $result->get_message() );
 	}
 }

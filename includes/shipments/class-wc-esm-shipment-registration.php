@@ -262,9 +262,13 @@ class WC_ESM_Shipment_Registration {
 	 */
 	public static function cancel( $order, $provider ) {
 		$barcodes = WC_ESM_Shipment::barcodes( $order );
+		$refs     = WC_ESM_Shipment::label_refs( $order );
 
 		try {
-			$result = $provider->cancel( $barcodes );
+			// The carrier is asked by what it labels the shipment by - DPD's
+			// shipment id, not its parcel numbers - and the note names the
+			// parcels the shopkeeper knows.
+			$result = $provider->cancel( $refs ? $refs : $barcodes );
 		} catch ( \Throwable $e ) {
 			$result = WC_ESM_Shipment_Result::failure( $e->getMessage() );
 		}
@@ -273,7 +277,7 @@ class WC_ESM_Shipment_Registration {
 			WC_ESM_Shipment::forget( $order );
 
 			/* translators: 1: carrier, 2: barcodes */
-			$order->add_order_note( sprintf( __( '%1$s: shipment %2$s was cancelled.', 'wc-estonian-shipping-methods' ), $provider->get_title(), implode( ', ', $barcodes ) ) );
+			$order->add_order_note( sprintf( __( '%1$s: shipment %2$s was cancelled.', 'wc-estonian-shipping-methods' ), $provider->get_title(), implode( ', ', $barcodes ? $barcodes : $refs ) ) );
 		} else {
 			/* translators: 1: carrier, 2: what the carrier said */
 			$order->add_order_note( sprintf( __( '%1$s: the shipment was not cancelled. %2$s', 'wc-estonian-shipping-methods' ), $provider->get_title(), $result->get_message() ) );

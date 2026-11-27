@@ -174,11 +174,13 @@ abstract class WC_ESM_Shipment_Provider {
 	/**
 	 * Cancel parcels the carrier has not been handed yet.
 	 *
-	 * @param array $barcodes Barcodes of one order's shipment.
+	 * @param array $refs What the carrier labels one order's shipment by -
+	 *                    its label references, which for Omniva are the
+	 *                    barcodes and for DPD the shipment id.
 	 *
 	 * @return WC_ESM_Shipment_Result
 	 */
-	public function cancel( $barcodes ) {
+	public function cancel( $refs ) {
 		return WC_ESM_Shipment_Result::unsupported( 'cancel' );
 	}
 
