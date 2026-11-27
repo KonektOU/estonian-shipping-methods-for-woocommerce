@@ -172,6 +172,18 @@ abstract class WC_ESM_Shipment_Provider {
 	}
 
 	/**
+	 * Where a shop manages its shipments with the carrier directly.
+	 *
+	 * Pointed to for what the API cannot do, such as cancelling. Empty when
+	 * there is nowhere to point.
+	 *
+	 * @return string
+	 */
+	public function get_self_service_url() {
+		return '';
+	}
+
+	/**
 	 * Cancel parcels the carrier has not been handed yet.
 	 *
 	 * @param array $refs What the carrier labels one order's shipment by -

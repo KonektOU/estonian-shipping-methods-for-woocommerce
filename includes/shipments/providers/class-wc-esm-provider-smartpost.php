@@ -376,6 +376,16 @@ class WC_ESM_Provider_Smartpost extends WC_ESM_Shipment_Provider {
 	}
 
 	/**
+	 * Smartposti's self-service, where a shipment is cancelled: its API
+	 * has no way to.
+	 *
+	 * @return string
+	 */
+	public function get_self_service_url() {
+		return 'https://my.smartposti.ee/';
+	}
+
+	/**
 	 * Where a customer follows a parcel.
 	 *
 	 * @param string $barcode Barcode.

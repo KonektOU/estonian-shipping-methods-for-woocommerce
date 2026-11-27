@@ -32,6 +32,22 @@ class WC_ESM_Capable_Provider extends WC_ESM_Shipment_Provider {
 	public $tracks = true;
 
 	/**
+	 * The carrier's own self-service, if it has one.
+	 *
+	 * @var string
+	 */
+	public $portal = '';
+
+	/**
+	 * Self-service URL.
+	 *
+	 * @return string
+	 */
+	public function get_self_service_url() {
+		return $this->portal;
+	}
+
+	/**
 	 * Set the features.
 	 *
 	 * @param array $features Features.
@@ -268,5 +284,44 @@ class Test_Shipment_Admin extends WC_ESM_Test_Case {
 		$order->meta[ WC_ESM_Delivery::STATE ] = WC_ESM_Delivery::IN_TRANSIT;
 
 		$this->assertNotContains( 'update', WC_ESM_Shipment_Admin::available_actions( $order, $this->registry( $provider ) ) );
+	}
+
+	/**
+	 * A parcel the carrier cannot cancel over its API points to the
+	 * carrier's self-service instead, while there is still something to
+	 * cancel.
+	 *
+	 * @return void
+	 */
+	public function test_a_carrier_without_a_cancel_points_to_its_self_service() {
+		$provider         = new WC_ESM_Capable_Provider();
+		$provider->portal = 'https://portal.example.com/';
+		$sent             = new WC_ESM_Shipped_Order( 'capable_method', array( 'ref-1' ) );
+
+		$this->assertSame( 'https://portal.example.com/', WC_ESM_Shipment_Admin::cancel_elsewhere( $sent, $this->registry( $provider ) ) );
+
+		$unsent = new WC_ESM_Shipped_Order( 'capable_method' );
+		$this->assertSame( '', WC_ESM_Shipment_Admin::cancel_elsewhere( $unsent, $this->registry( $provider ) ) );
+
+		$sent->meta[ WC_ESM_Delivery::STATE ] = WC_ESM_Delivery::IN_TRANSIT;
+		$this->assertSame( '', WC_ESM_Shipment_Admin::cancel_elsewhere( $sent, $this->registry( $provider ) ) );
+	}
+
+	/**
+	 * A carrier that cancels here, or has no self-service to point to, gets
+	 * no hint.
+	 *
+	 * @return void
+	 */
+	public function test_no_hint_where_cancelling_works_here_or_nowhere() {
+		$order = new WC_ESM_Shipped_Order( 'capable_method', array( 'ref-1' ) );
+
+		$this->assertSame( '', WC_ESM_Shipment_Admin::cancel_elsewhere( $order, $this->registry( new WC_ESM_Capable_Provider() ) ) );
+
+		$provider         = new WC_ESM_Capable_Provider();
+		$provider->portal = 'https://portal.example.com/';
+		$provider->declare_features( array( 'cancel' ) );
+
+		$this->assertSame( '', WC_ESM_Shipment_Admin::cancel_elsewhere( $order, $this->registry( $provider ) ) );
 	}
 }

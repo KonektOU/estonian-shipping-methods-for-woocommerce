@@ -86,6 +86,28 @@ class WC_ESM_Shipment_Admin {
 	}
 
 	/**
+	 * Where to cancel a shipment the carrier cannot cancel from here.
+	 *
+	 * Only while there is something to cancel - sent, and not reported
+	 * moving - and only for a carrier with a self-service to point to.
+	 *
+	 * @param WC_Order                      $order    Order.
+	 * @param WC_ESM_Shipment_Registry|null $registry Registry.
+	 *
+	 * @return string The self-service URL, or '' for no hint.
+	 */
+	public static function cancel_elsewhere( $order, $registry = null ) {
+		$registry = $registry ? $registry : WC_ESM_Shipment_Registry::instance();
+		$provider = $registry->provider_for_order( $order );
+
+		if ( ! $provider || $provider->supports( 'cancel' ) || ! WC_ESM_Shipment::is_registered( $order ) || '' !== WC_ESM_Delivery::state( $order ) ) {
+			return '';
+		}
+
+		return $provider->get_self_service_url();
+	}
+
+	/**
 	 * The shipment, under the order's shipping address and the terminal
 	 * chosen for it, where the rest of the delivery already is.
 	 *
@@ -169,6 +191,28 @@ class WC_ESM_Shipment_Admin {
 			}
 
 			echo '</p>';
+		}
+
+		$elsewhere = self::cancel_elsewhere( $order );
+
+		if ( '' !== $elsewhere ) {
+			printf(
+				'<p class="description">%s</p>',
+				wp_kses(
+					sprintf(
+						/* translators: 1: carrier, 2: link to the carrier's self-service */
+						__( '%1$s cannot cancel a shipment from here. To cancel it, use %2$s.', 'wc-estonian-shipping-methods' ),
+						esc_html( $provider->get_title() ),
+						sprintf(
+							'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+							esc_url( $elsewhere ),
+							/* translators: %s: carrier */
+							esc_html( sprintf( __( '%s self-service', 'wc-estonian-shipping-methods' ), $provider->get_title() ) )
+						)
+					),
+					array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) )
+				)
+			);
 		}
 
 		echo '</div>';

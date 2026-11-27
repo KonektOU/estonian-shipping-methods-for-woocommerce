@@ -391,4 +391,17 @@ class Test_Provider_Smartpost extends WC_ESM_Test_Case {
 	public function test_a_refused_tracking_request_fails() {
 		$this->assertTrue( $this->provider( array( array( 401, array() ) ) )->track_parcels( array( 'A1' ) )->is_failure() );
 	}
+
+	/**
+	 * Smartposti cancels nothing over its API, and its self-service is
+	 * where a shipment is cancelled.
+	 *
+	 * @return void
+	 */
+	public function test_shipments_are_cancelled_in_the_self_service() {
+		$provider = new WC_ESM_Provider_Smartpost();
+
+		$this->assertFalse( $provider->supports( 'cancel' ) );
+		$this->assertSame( 'https://my.smartposti.ee/', $provider->get_self_service_url() );
+	}
 }
