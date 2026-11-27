@@ -1,10 +1,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Estonian Shipping Methods for WooCommerce\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/estonian-shipping-"
-"methods-for-woocommerce\n"
-"POT-Creation-Date: %Y-%m-%dT%H:%M:%S+00:00\n"
-"PO-Revision-Date: 2026-11-17 12:28+0200\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-27 12:08+0200\n"
+"PO-Revision-Date: 2026-11-17 13:14+0200\n"
 "Last-Translator: Risto Niinemets <risto@konekt.ee>\n"
 "Language-Team: Konekt OÜ <info@konekt.ee>\n"
 "Language: et\n"
@@ -13,70 +12,22 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.8\n"
-"X-Poedit-KeywordsList: "
-"__;_e;__ngettext:1,2;_n:1,2;__ngettext_noop:1,2;_n_noop:1,2;_c;_nc:4c,1,2;_x:1,2c;_nx:4c,1,2;_nx_noop:4c,1,2;_ex:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
+"X-Poedit-KeywordsList: __;_e;__ngettext:1,2;_n:1,2;__ngettext_noop:1,2;"
+"_n_noop:1,2;_c;_nc:4c,1,2;_x:1,2c;_nx:4c,1,2;_nx_noop:4c,1,2;_ex:1,2c;"
+"esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-SourceCharset: UTF-8\n"
 "X-Poedit-SearchPath-0: .\n"
 
-#: assets/js/checkout-block-editor.js:19 assets/js/checkout-block-editor.js:40
-#: assets/js/checkout-block.js:52
-msgid "Parcel terminal"
-msgstr "Pakiautomaat"
-
-#: assets/js/checkout-block-editor.js:23
-msgid ""
-"Lets the customer choose a parcel terminal for the shipping method they "
-"picked."
-msgstr "Laseb kliendil valitud tarneviisile pakiautomaadi valida."
-
-#: assets/js/checkout-block-editor.js:44
-msgid ""
-"A terminal list is shown here when the customer chooses a shipping method "
-"that delivers to parcel terminals."
-msgstr ""
-"Siin kuvatakse pakiautomaatide nimekiri, kui klient valib pakiautomaati "
-"toimetava tarneviisi."
-
-#: assets/js/checkout-block.js:82
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:355
-#: includes/class-wc-estonian-shipping-blocks.php:235
-msgid "Please select a parcel terminal"
-msgstr "Palun vali pakiautomaat"
-
-#: assets/js/checkout-block.js:189
-msgid "- Choose terminal -"
-msgstr "- Vali pakiautomaat -"
-
-#: assets/js/checkout-block.js:216
 #: estonian-shipping-methods-for-woocommerce.php:186
+#: assets/js/checkout-block.js:216
 msgid "Search by town or terminal name"
 msgstr "Otsi linna või pakiautomaadi nime järgi"
 
-#: assets/js/checkout-block.js:217
 #: estonian-shipping-methods-for-woocommerce.php:187
+#: assets/js/checkout-block.js:217
 msgid "Search terminals"
 msgstr "Otsi pakiautomaate"
-
-#: assets/js/checkout-block.js:233
-#: includes/class-wc-estonian-shipping-blocks.php:128
-#: woocommerce/checkout/form-shipping-dpd.php:22
-#: woocommerce/checkout/form-shipping-omniva.php:22
-#: woocommerce/checkout/form-shipping-smartpost.php:22
-msgid "Choose terminal"
-msgstr "Vali pakiautomaat"
-
-#: assets/js/checkout-block.js:248
-#, javascript-format
-msgid "%d terminal found"
-msgid_plural "%d terminals found"
-msgstr[0] "Leitud %d pakiautomaat"
-msgstr[1] "Leitud %d pakiautomaati"
-
-#: assets/js/checkout-block.js:249
-#: estonian-shipping-methods-for-woocommerce.php:190
-msgid "No terminals match that search."
-msgstr "Otsingule ei vasta ükski pakiautomaat."
 
 #. translators: %d: number of terminals matching the search.
 #: estonian-shipping-methods-for-woocommerce.php:189
@@ -84,48 +35,80 @@ msgstr "Otsingule ei vasta ükski pakiautomaat."
 msgid "%d terminals found"
 msgstr "Leitud pakiautomaate: %d"
 
+#: estonian-shipping-methods-for-woocommerce.php:190
+#: assets/js/checkout-block.js:249
+msgid "No terminals match that search."
+msgstr "Otsingule ei vasta ükski pakiautomaat."
+
 #: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:73
 msgid "Chosen terminal"
 msgstr "Valitud pakiautomaat"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:118
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:120
 msgid "Terminals format"
 msgstr "Vorming"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:122
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:124
 msgid "Only terminal name"
 msgstr "Ainult automaadi nimetus"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:123
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:125
 msgid "Name with address"
 msgstr "Automaadi nimetus koos aadressiga"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:127
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:129
 msgid "Sort terminals by"
 msgstr "Automaatide järjestus"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:131
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:133
 msgid "No sorting"
 msgstr "Ei järjestata"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:132
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:134
 msgid "Alphabetically"
 msgstr "Tähestikuliselt"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:133
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:135
 msgid "Bigger cities first, then alphabetically the rest"
 msgstr "Suuremad linnad ees"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:137
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:139
 msgid "Group terminals"
 msgstr "Grupeeri automaadid"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:141
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:143
 msgid "By cities"
 msgstr "Linna järgi"
 
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:306
+#: includes/class-wc-estonian-shipping-blocks.php:128
+#: woocommerce/checkout/form-shipping-dpd.php:22
+#: woocommerce/checkout/form-shipping-omniva.php:22
+#: woocommerce/checkout/form-shipping-smartpost.php:22
+#: assets/js/checkout-block.js:233
+msgid "Choose terminal"
+msgstr "Vali pakiautomaat"
+
+#. translators: 1: old terminal, 2: new terminal
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:383
+#, php-format
+msgid "Parcel terminal changed from %1$s to %2$s."
+msgstr "Pakiautomaat muudeti: %1$s → %2$s."
+
+#. translators: %s: new terminal
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:385
+#, php-format
+msgid "Parcel terminal set to %s."
+msgstr "Pakiautomaadiks määrati %s."
+
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:473
+#: includes/class-wc-estonian-shipping-blocks.php:235
+#: assets/js/checkout-block.js:82
+msgid "Please select a parcel terminal"
+msgstr "Palun vali pakiautomaat"
+
 #. translators: %s: terminal ID
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:920
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:1038
 #, php-format
 msgid "Terminal #%s"
 msgstr "Pakiautomaat #%s"
@@ -344,30 +327,6 @@ msgid ""
 "Shown under the shipping methods on the checkout when this one is chosen."
 msgstr "Kuvatakse kassas tarneviiside all, kui see tarneviis on valitud."
 
-#. translators: %1$s method title, %2$s the error.
-#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:305
-#, php-format
-msgid "%1$s: order could not be sent. %2$s"
-msgstr "%1$s: tellimust ei õnnestunud saata. %2$s"
-
-#. translators: %1$s method title, %2$s order ID
-#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:320
-#, php-format
-msgid "%1$s: order created with ID %2$s."
-msgstr "%1$s: tellimus loodud, ID %2$s."
-
-#. translators: %1$s method title, %2$s order ID
-#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:332
-#, php-format
-msgid "%1$s: order updated with ID %2$s."
-msgstr "%1$s: tellimus uuendatud, ID %2$s."
-
-#. translators: %1$s method title, %2$d HTTP status code.
-#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:338
-#, php-format
-msgid "%1$s: order creation failed (HTTP %2$d)."
-msgstr "%1$s: tellimuse loomine ebaõnnestus (HTTP %2$d)."
-
 #: includes/methods/class-wc-estonian-shipping-method-dpd-shops-ee.php:20
 msgid "DPD Shops Estonia"
 msgstr "DPD Eesti pakipoed"
@@ -462,22 +421,49 @@ msgid "Smartpost Lithuania"
 msgstr "Smartpost Leedu"
 
 #. translators: 1: carrier name, 2: why the request did not arrive.
-#: includes/shipments/abstracts/class-wc-esm-shipment-provider.php:232
+#: includes/shipments/abstracts/class-wc-esm-shipment-provider.php:270
 #, php-format
 msgid "%1$s could not be reached: %2$s"
 msgstr "%1$s ei ole kättesaadav: %2$s"
 
 #. translators: 1: carrier name, 2: HTTP status code, 3: what the carrier said.
-#: includes/shipments/abstracts/class-wc-esm-shipment-provider.php:243
+#: includes/shipments/abstracts/class-wc-esm-shipment-provider.php:281
 #, php-format
 msgid "%1$s refused the request (HTTP %2$d): %3$s"
 msgstr "%1$s lükkas päringu tagasi (HTTP %2$d): %3$s"
 
 #. translators: 1: carrier name, 2: HTTP status code.
-#: includes/shipments/abstracts/class-wc-esm-shipment-provider.php:254
+#: includes/shipments/abstracts/class-wc-esm-shipment-provider.php:292
 #, php-format
 msgid "%1$s refused the request (HTTP %2$d)."
 msgstr "%1$s lükkas päringu tagasi (HTTP %2$d)."
+
+#: includes/shipments/class-wc-esm-connections-notice.php:130
+msgid "Estonian Shipping Methods: connect your carriers"
+msgstr "Estonian Shipping Methods: ühenda oma vedajad"
+
+#: includes/shipments/class-wc-esm-connections-notice.php:131
+msgid ""
+"Omniva, DPD, Smartposti and Cleveron can now be connected to the shop: "
+"parcels are registered with the carrier, labels are printed and deliveries "
+"followed straight from the orders list. Nothing is sent until you set it up."
+msgstr ""
+"Omniva, DPD, Smartposti ja Cleveroni saab nüüd poega ühendada: pakid "
+"registreeritakse vedaja juures, sildid prinditakse ja saadetisi jälgitakse "
+"otse tellimuste nimistust. Midagi ei saadeta enne, kui oled selle "
+"seadistanud."
+
+#: includes/shipments/class-wc-esm-connections-notice.php:133
+msgid "Set up connections"
+msgstr "Seadista ühendused"
+
+#: includes/shipments/class-wc-esm-connections-notice.php:135
+msgid "Do not show again"
+msgstr "Ära näita enam"
+
+#: includes/shipments/class-wc-esm-connections-notice.php:182
+msgid "The link has expired. Reload the page and try again."
+msgstr "Link on aegunud. Laadi leht uuesti ja proovi veel kord."
 
 #: includes/shipments/class-wc-esm-order-list.php:59
 msgid "Not sent"
@@ -492,8 +478,8 @@ msgid "Failed"
 msgstr "Ebaõnnestus"
 
 #: includes/shipments/class-wc-esm-order-list.php:62
-msgid "Sent"
-msgstr "Saadetud"
+msgid "Registered"
+msgstr "Registreeritud"
 
 #: includes/shipments/class-wc-esm-order-list.php:63
 msgid "Label printed"
@@ -519,31 +505,29 @@ msgstr "Tagastamisel"
 msgid "Returned to sender"
 msgstr "Tagastatud saatjale"
 
-#: includes/shipments/class-wc-esm-order-list.php:159
-#: includes/shipments/class-wc-esm-shipment-admin.php:92
+#: includes/shipments/class-wc-esm-order-list.php:160
 msgid "Shipment"
 msgstr "Saadetis"
 
-#: includes/shipments/class-wc-esm-order-list.php:237
+#: includes/shipments/class-wc-esm-order-list.php:238
 msgid "Print shipping label"
 msgstr "Prindi saatesilt"
 
-#: includes/shipments/class-wc-esm-order-list.php:238
-#: includes/shipments/class-wc-esm-shipment-admin.php:132
+#: includes/shipments/class-wc-esm-order-list.php:239
+#: includes/shipments/class-wc-esm-shipment-admin.php:166
 msgid "Send to the carrier"
 msgstr "Saada vedajale"
 
-#: includes/shipments/class-wc-esm-order-list.php:285
-#: includes/shipments/class-wc-esm-shipment-admin.php:176
+#: includes/shipments/class-wc-esm-order-list.php:289
 msgid "You are not allowed to do that."
 msgstr "Sul pole selleks õigust."
 
-#: includes/shipments/class-wc-esm-order-list.php:352
+#: includes/shipments/class-wc-esm-order-list.php:370
 msgid "All shipments"
 msgstr "Kõik saadetised"
 
 #. translators: 1: shop name, 2: order number.
-#: includes/shipments/class-wc-esm-order-snapshot.php:169
+#: includes/shipments/class-wc-esm-order-snapshot.php:170
 #: includes/shipments/payloads/class-wc-esm-payload-smartpost.php:159
 #, php-format
 msgid "%1$s - Order #%2$s"
@@ -551,47 +535,88 @@ msgstr "%1$s - tellimus #%2$s"
 
 #: includes/shipments/class-wc-esm-pdf-merger.php:42
 msgid ""
-"Estonian Shipping Methods: labels from more than one carrier cannot be "
+"Estonian Shipping Methods: labels that come in more than one file cannot be "
 "merged into a single PDF until the PDF library is installed. Run composer "
-"install in the plugin directory. Printing one carrier at a time works either "
-"way."
+"install in the plugin directory. Until then only the first file prints, and "
+"the rest are named as not printed."
 msgstr ""
-"Estonian Shipping Methods: mitme vedaja silte ei saa ühte PDF-i liita enne, "
-"kui PDF-i teek on paigaldatud. Käivita plugina kaustas composer install. Ühe "
-"vedaja silte saab printida ka ilma selleta."
+"Estonian Shipping Methods: mitmes failis tulevaid silte ei saa üheks PDF-iks "
+"liita enne, kui PDF-teek on paigaldatud. Käivita plugina kaustas composer "
+"install. Seni prinditakse ainult esimene fail ja ülejäänud märgitakse "
+"printimata."
 
-#: includes/shipments/class-wc-esm-shipment-admin.php:118
-msgid "This order is not shipped by a carrier this plugin handles."
-msgstr "Seda tellimust ei saadeta ühegi vedajaga, mida see plugin haldab."
+#. translators: %s: carrier
+#: includes/shipments/class-wc-esm-shipment-admin.php:140
+#, php-format
+msgid "%s shipment:"
+msgstr "%s saadetis:"
 
-#: includes/shipments/class-wc-esm-shipment-admin.php:124
+#: includes/shipments/class-wc-esm-shipment-admin.php:154
 msgid "Barcode:"
 msgstr "Pakikood:"
 
-#: includes/shipments/class-wc-esm-shipment-admin.php:128
+#: includes/shipments/class-wc-esm-shipment-admin.php:158
 msgid "Last attempt failed:"
 msgstr "Viimane katse ebaõnnestus:"
 
-#: includes/shipments/class-wc-esm-shipment-admin.php:133
+#: includes/shipments/class-wc-esm-shipment-admin.php:162
+msgid "Waiting in the queue to be sent to the carrier."
+msgstr "Ootab järjekorras vedajale saatmist."
+
+#: includes/shipments/class-wc-esm-shipment-admin.php:167
+msgid "Update the shipment"
+msgstr "Uuenda saadetist"
+
+#: includes/shipments/class-wc-esm-shipment-admin.php:167
+msgid ""
+"Send the order's current receiver and parcel terminal to the carrier for "
+"this shipment? Save the order first if you changed them. Print the label "
+"again afterwards if the address on it changed."
+msgstr ""
+"Kas saata tellimuse praegune saaja ja pakiautomaat sellele saadetisele "
+"vedajale? Kui muutsid neid, salvesta enne tellimus. Kui aadress sildil "
+"muutus, prindi silt pärast uuesti."
+
+#: includes/shipments/class-wc-esm-shipment-admin.php:168
 msgid "Print the label"
 msgstr "Prindi silt"
 
-#: includes/shipments/class-wc-esm-shipment-admin.php:160
-msgid "Follow the parcel"
-msgstr "Jälgi pakki"
+#: includes/shipments/class-wc-esm-shipment-admin.php:169
+msgid "Cancel the shipment"
+msgstr "Tühista saadetis"
 
-#: includes/shipments/class-wc-esm-shipment-admin.php:216
+#: includes/shipments/class-wc-esm-shipment-admin.php:169
+msgid ""
+"Cancel this shipment with the carrier? This cannot be undone: the barcode "
+"stops working, and sending the order again gives it a new one."
+msgstr ""
+"Kas tühistada see saadetis vedaja juures? Seda ei saa tagasi võtta: "
+"triipkood lakkab töötamast ja tellimuse uuesti saatmisel saab see uue."
+
+#. translators: 1: carrier, 2: link to the carrier's self-service
+#: includes/shipments/class-wc-esm-shipment-admin.php:204
+#, php-format
+msgid "%1$s cannot cancel a shipment from here. To cancel it, use %2$s."
+msgstr "%1$s saadetist siit tühistada ei saa. Tühistamiseks kasuta %2$s."
+
+#. translators: %s: carrier
+#: includes/shipments/class-wc-esm-shipment-admin.php:210
+#, php-format
+msgid "%s self-service"
+msgstr "%s iseteenindust"
+
+#: includes/shipments/class-wc-esm-shipment-admin.php:229
 msgid "Print shipping labels"
 msgstr "Prindi saatesildid"
 
 #. translators: %s: carrier name.
-#: includes/shipments/class-wc-esm-shipment-labels.php:83
+#: includes/shipments/class-wc-esm-shipment-labels.php:84
 #, php-format
 msgid "%s does not print labels."
 msgstr "%s silte ei prindi."
 
 #. translators: 1: carrier name, 2: order numbers.
-#: includes/shipments/class-wc-esm-shipment-labels.php:95
+#: includes/shipments/class-wc-esm-shipment-labels.php:96
 #, php-format
 msgid ""
 "%1$s: orders %2$s have not been sent to the carrier yet, so they have no "
@@ -599,24 +624,62 @@ msgid ""
 msgstr ""
 "%1$s: tellimusi %2$s pole veel vedajale saadetud, seega neil silti pole."
 
-#: includes/shipments/class-wc-esm-shipment-registration.php:170
+#. translators: %s: carrier name.
+#: includes/shipments/class-wc-esm-shipment-labels.php:134
+#, php-format
+msgid ""
+"%s: some labels could not be put in the file and were not printed. Print "
+"them again one order at a time."
+msgstr ""
+"%s: osa silte ei õnnestunud faili panna ja neid ei prinditud. Prindi need "
+"uuesti ükshaaval."
+
+#: includes/shipments/class-wc-esm-shipment-registration.php:187
+msgid "This order is being sent to the carrier right now."
+msgstr "Seda tellimust saadetakse praegu vedajale."
+
+#. translators: 1: carrier, 2: barcodes
+#: includes/shipments/class-wc-esm-shipment-registration.php:243
+#, php-format
+msgid "%1$s: shipment %2$s was updated with the order's current details."
+msgstr "%1$s: saadetist %2$s uuendati tellimuse praeguste andmetega."
+
+#. translators: 1: carrier, 2: what the carrier said
+#: includes/shipments/class-wc-esm-shipment-registration.php:245
+#, php-format
+msgid "%1$s: the shipment was not updated. %2$s"
+msgstr "%1$s: saadetist ei uuendatud. %2$s"
+
+#. translators: 1: carrier, 2: barcodes
+#: includes/shipments/class-wc-esm-shipment-registration.php:280
+#, php-format
+msgid "%1$s: shipment %2$s was cancelled."
+msgstr "%1$s: saadetis %2$s tühistati."
+
+#. translators: 1: carrier, 2: what the carrier said
+#: includes/shipments/class-wc-esm-shipment-registration.php:283
+#, php-format
+msgid "%1$s: the shipment was not cancelled. %2$s"
+msgstr "%1$s: saadetist ei tühistatud. %2$s"
+
+#: includes/shipments/class-wc-esm-shipment-registration.php:296
 msgid "This order has already been sent to the carrier."
 msgstr "See tellimus on juba vedajale saadetud."
 
 #. translators: 1: carrier name, 2: what went wrong.
-#: includes/shipments/class-wc-esm-shipment-registration.php:201
+#: includes/shipments/class-wc-esm-shipment-registration.php:351
 #, php-format
 msgid "%1$s: the shipment was not registered. %2$s"
 msgstr "%1$s: saadetist ei registreeritud. %2$s"
 
 #. translators: 1: carrier name, 2: barcodes.
-#: includes/shipments/class-wc-esm-shipment-registration.php:212
+#: includes/shipments/class-wc-esm-shipment-registration.php:362
 #, php-format
 msgid "%1$s: shipment registered. Barcode %2$s."
 msgstr "%1$s: saadetis registreeritud. Pakikood %2$s."
 
 #. translators: %s: carrier name.
-#: includes/shipments/class-wc-esm-shipment-registration.php:220
+#: includes/shipments/class-wc-esm-shipment-registration.php:370
 #, php-format
 msgid "%s: shipment registered."
 msgstr "%s: saadetis registreeritud."
@@ -643,11 +706,11 @@ msgstr "Saadetised"
 msgid "Automation"
 msgstr "Automaatika"
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:274
+#: includes/shipments/class-wc-esm-shipment-settings.php:287
 msgid "Send to the carrier when the order becomes"
 msgstr "Saada vedajale, kui tellimuse olek on"
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:278
+#: includes/shipments/class-wc-esm-shipment-settings.php:291
 msgid ""
 "The shipment is registered once, the first time an order reaches this "
 "status. Leave unset to send nothing automatically."
@@ -655,19 +718,20 @@ msgstr ""
 "Saadetis registreeritakse üks kord, kui tellimus esimest korda selle oleku "
 "saab. Jäta valimata, kui midagi ei tohi automaatselt saata."
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:281
+#: includes/shipments/class-wc-esm-shipment-settings.php:294
 msgid "Never - I will send them by hand"
 msgstr "Mitte kunagi - saadan käsitsi"
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:286
+#: includes/shipments/class-wc-esm-shipment-settings.php:299
 msgid "Tracking text"
 msgstr "Jälgimise tekst"
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:289
+#: includes/shipments/class-wc-esm-shipment-settings.php:302
+#: includes/shipments/class-wc-esm-shipment-tracking.php:48
 msgid "Your parcel is on its way. Track it here: {tracking_link}"
 msgstr "Sinu pakk on teel. Jälgi seda siin: {tracking_link}"
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:290
+#: includes/shipments/class-wc-esm-shipment-settings.php:303
 msgid ""
 "Shown in order e-mails and under My account, once the parcel has a barcode. "
 "Placeholders: {tracking_code}, {tracking_url}, {tracking_link}, {carrier}."
@@ -675,11 +739,11 @@ msgstr ""
 "Kuvatakse tellimuse e-kirjades ja Minu konto all, kui pakil on pakikood. "
 "Kohatäited: {tracking_code}, {tracking_url}, {tracking_link}, {carrier}."
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:293
+#: includes/shipments/class-wc-esm-shipment-settings.php:306
 msgid "Show the tracking text in"
 msgstr "Näita jälgimise teksti"
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:299
+#: includes/shipments/class-wc-esm-shipment-settings.php:312
 msgid ""
 "Which customer e-mails carry it. An e-mail sent before the parcel has a "
 "barcode carries nothing."
@@ -747,7 +811,7 @@ msgstr "Cleveroni server, millele sinu leping viitab, ilma rajata."
 msgid "User token"
 msgstr "Kasutaja token"
 
-#: includes/shipments/providers/class-wc-esm-provider-cleveron.php:124
+#: includes/shipments/providers/class-wc-esm-provider-cleveron.php:157
 msgid "Cleveron created the order but returned no id for it."
 msgstr "Cleveron lõi tellimuse, kuid ei tagastanud selle ID-d."
 
@@ -779,12 +843,12 @@ msgid "Lithuania"
 msgstr "Leedu"
 
 #: includes/shipments/providers/class-wc-esm-provider-dpd.php:206
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:150
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:151
 msgid "Username"
 msgstr "Kasutajanimi"
 
 #: includes/shipments/providers/class-wc-esm-provider-dpd.php:211
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:155
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:156
 msgid "Password"
 msgstr "Parool"
 
@@ -831,7 +895,7 @@ msgid "DPD accepted the parcel but returned no shipment id for it."
 msgstr "DPD võttis paki vastu, kuid ei tagastanud saadetise ID-d."
 
 #: includes/shipments/providers/class-wc-esm-provider-dpd.php:301
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:240
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:249
 #: includes/shipments/providers/class-wc-esm-provider-smartpost.php:203
 msgid "There is nothing to print."
 msgstr "Pole midagi printida."
@@ -840,15 +904,20 @@ msgstr "Pole midagi printida."
 msgid "DPD returned no label."
 msgstr "DPD ei tagastanud silti."
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:111
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:368
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:347
+msgid "There is nothing to cancel."
+msgstr "Pole midagi tühistada."
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:112
 msgid "Omniva"
 msgstr "Omniva"
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:143
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:144
 msgid "API host"
 msgstr "API server"
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:146
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:147
 msgid ""
 "Omniva issues this per customer. Leave the default unless they gave you "
 "another."
@@ -856,30 +925,30 @@ msgstr ""
 "Omniva väljastab selle igale kliendile eraldi. Jäta vaikeväärtus, kui sulle "
 "pole teist antud."
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:160
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:161
 msgid "Integration agent id"
 msgstr "Integratsiooniagendi ID"
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:163
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:164
 msgid ""
 "The Developer_XXXXXX_YYYYYY value Omniva issued. Every request carries it."
 msgstr ""
 "Omniva väljastatud väärtus kujul Developer_XXXXXX_YYYYYY. See on igas "
 "päringus kaasas."
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:167
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:168
 msgid "Customer code"
 msgstr "Kliendikood"
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:170
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:171
 msgid "The AXA partner code from your Omniva contract."
 msgstr "AXA partneri kood sinu Omniva lepingust."
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:178
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:179
 msgid "Cash on delivery service code"
 msgstr "Lunarahateenuse kood"
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:181
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:182
 msgid ""
 "Omniva issues the additional service list per customer. Confirm this code "
 "with them before charging cash on delivery."
@@ -887,23 +956,31 @@ msgstr ""
 "Omniva annab lisateenuste nimekirja igale kliendile eraldi. Enne lunaraha "
 "kasutamist kinnita see kood Omnivaga."
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:186
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:187
 msgid "Cash on delivery bank account"
 msgstr "Lunaraha pangakonto"
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:189
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:190
 msgid ""
 "The IBAN Omniva pays the collected money into. Cash on delivery does not "
 "work without it."
 msgstr "IBAN, kuhu Omniva kogutud raha kannab. Ilma selleta lunaraha ei tööta."
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:217
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:226
 msgid "Omniva accepted the parcel but returned no barcode for it."
 msgstr "Omniva võttis paki vastu, kuid ei tagastanud pakikoodi."
 
-#: includes/shipments/providers/class-wc-esm-provider-omniva.php:259
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:279
 msgid "Omniva returned no labels."
 msgstr "Omniva ei tagastanud silte."
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:306
+msgid "There is nothing to update."
+msgstr "Pole midagi uuendada."
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:398
+msgid "Omniva turned the request down without saying why."
+msgstr "Omniva lükkas päringu tagasi põhjust ütlemata."
 
 #: includes/shipments/providers/class-wc-esm-provider-smartpost.php:73
 msgid "Smartposti"
@@ -977,6 +1054,67 @@ msgstr "Vali kulleri ajavahemik"
 msgctxt "empty value label for courier"
 msgid "- Choose timewindow -"
 msgstr "- Vali ajavahemik -"
+
+#: assets/js/checkout-block-editor.js:19 assets/js/checkout-block-editor.js:40
+#: assets/js/checkout-block.js:52
+msgid "Parcel terminal"
+msgstr "Pakiautomaat"
+
+#: assets/js/checkout-block-editor.js:23
+msgid ""
+"Lets the customer choose a parcel terminal for the shipping method they "
+"picked."
+msgstr "Laseb kliendil valitud tarneviisile pakiautomaadi valida."
+
+#: assets/js/checkout-block-editor.js:44
+msgid ""
+"A terminal list is shown here when the customer chooses a shipping method "
+"that delivers to parcel terminals."
+msgstr ""
+"Siin kuvatakse pakiautomaatide nimekiri, kui klient valib pakiautomaati "
+"toimetava tarneviisi."
+
+#: assets/js/checkout-block.js:189
+msgid "- Choose terminal -"
+msgstr "- Vali pakiautomaat -"
+
+#: assets/js/checkout-block.js:248
+#, javascript-format
+msgid "%d terminal found"
+msgid_plural "%d terminals found"
+msgstr[0] "Leitud %d pakiautomaat"
+msgstr[1] "Leitud %d pakiautomaati"
+
+#~ msgid "This order is not shipped by a carrier this plugin handles."
+#~ msgstr "Seda tellimust ei saadeta ühegi vedajaga, mida see plugin haldab."
+
+#~ msgid "Follow the parcel"
+#~ msgstr "Jälgi pakki"
+
+#~ msgid ""
+#~ "Estonian Shipping Methods: labels from more than one carrier cannot be "
+#~ "merged into a single PDF until the PDF library is installed. Run composer "
+#~ "install in the plugin directory. Printing one carrier at a time works "
+#~ "either way."
+#~ msgstr ""
+#~ "Estonian Shipping Methods: mitme vedaja silte ei saa ühte PDF-i liita "
+#~ "enne, kui PDF-i teek on paigaldatud. Käivita plugina kaustas composer "
+#~ "install. Ühe vedaja silte saab printida ka ilma selleta."
+
+#~ msgid "%1$s: order could not be sent. %2$s"
+#~ msgstr "%1$s: tellimust ei õnnestunud saata. %2$s"
+
+#~ msgid "%1$s: order created with ID %2$s."
+#~ msgstr "%1$s: tellimus loodud, ID %2$s."
+
+#~ msgid "%1$s: order updated with ID %2$s."
+#~ msgstr "%1$s: tellimus uuendatud, ID %2$s."
+
+#~ msgid "%1$s: order creation failed (HTTP %2$d)."
+#~ msgstr "%1$s: tellimuse loomine ebaõnnestus (HTTP %2$d)."
+
+#~ msgid "Sent"
+#~ msgstr "Saadetud"
 
 #~ msgid "Enable method"
 #~ msgstr "Aktiveeri meetod"

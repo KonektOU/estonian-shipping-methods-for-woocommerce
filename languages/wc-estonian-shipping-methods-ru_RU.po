@@ -1,9 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Estonian Shipping Methods for WooCommerce\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/estonian-shipping-"
-"methods-for-woocommerce\n"
-"POT-Creation-Date: %Y-%m-%dT%H:%M:%S+00:00\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-25 09:06+0200\n"
 "PO-Revision-Date: 2017-01-11 21:13+0200\n"
 "Last-Translator: \n"
 "Language-Team: D2 OÜ <info@d2.ee>\n"
@@ -21,73 +20,28 @@ msgstr ""
 "X-Poedit-SourceCharset: UTF-8\n"
 "X-Poedit-SearchPath-0: .\n"
 
-#: assets/js/checkout-block-editor.js:19 assets/js/checkout-block-editor.js:40
-#: assets/js/checkout-block.js:52
-#, fuzzy
-msgid "Parcel terminal"
-msgstr "Сортировать посылочные автоматы по"
-
-#: assets/js/checkout-block-editor.js:23
-msgid ""
-"Lets the customer choose a parcel terminal for the shipping method they "
-"picked."
-msgstr ""
-
-#: assets/js/checkout-block-editor.js:44
-msgid ""
-"A terminal list is shown here when the customer chooses a shipping method "
-"that delivers to parcel terminals."
-msgstr ""
-
-#: assets/js/checkout-block.js:82
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:355
-#: includes/class-wc-estonian-shipping-blocks.php:235
-msgid "Please select a parcel terminal"
-msgstr "Пожалуйста выберите посылочный автомат"
-
-#: assets/js/checkout-block.js:189
-#, fuzzy
-msgid "- Choose terminal -"
-msgstr "- Выберите посылочный автомат -"
-
-#: assets/js/checkout-block.js:216
 #: estonian-shipping-methods-for-woocommerce.php:186
+#: assets/js/checkout-block.js:216
 #, fuzzy
 msgid "Search by town or terminal name"
 msgstr "Только название посылочного автомата"
 
-#: assets/js/checkout-block.js:217
 #: estonian-shipping-methods-for-woocommerce.php:187
+#: assets/js/checkout-block.js:217
 #, fuzzy
 msgid "Search terminals"
 msgstr "Сортировать посылочные автоматы по"
-
-#: assets/js/checkout-block.js:233
-#: includes/class-wc-estonian-shipping-blocks.php:128
-#: woocommerce/checkout/form-shipping-dpd.php:22
-#: woocommerce/checkout/form-shipping-omniva.php:22
-#: woocommerce/checkout/form-shipping-smartpost.php:22
-msgid "Choose terminal"
-msgstr "Выберите посылочный автомат"
-
-#: assets/js/checkout-block.js:248
-#, fuzzy, javascript-format
-msgid "%d terminal found"
-msgid_plural "%d terminals found"
-msgstr[0] "Формат отображения посылочных автоматов"
-msgstr[1] "Формат отображения посылочных автоматов"
-msgstr[2] "Формат отображения посылочных автоматов"
-
-#: assets/js/checkout-block.js:249
-#: estonian-shipping-methods-for-woocommerce.php:190
-msgid "No terminals match that search."
-msgstr ""
 
 #. translators: %d: number of terminals matching the search.
 #: estonian-shipping-methods-for-woocommerce.php:189
 #, fuzzy, php-format
 msgid "%d terminals found"
 msgstr "Формат отображения посылочных автоматов"
+
+#: estonian-shipping-methods-for-woocommerce.php:190
+#: assets/js/checkout-block.js:249
+msgid "No terminals match that search."
+msgstr ""
 
 #: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:73
 msgid "Chosen terminal"
@@ -128,6 +82,12 @@ msgstr "Группировать посылочные автоматы"
 #: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:141
 msgid "By cities"
 msgstr "По городам"
+
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:355
+#: includes/class-wc-estonian-shipping-blocks.php:235
+#: assets/js/checkout-block.js:82
+msgid "Please select a parcel terminal"
+msgstr "Пожалуйста выберите посылочный автомат"
 
 #. translators: %s: terminal ID
 #: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:920
@@ -240,6 +200,14 @@ msgid ""
 "Please enter a phone number: the pickup code for your parcel is sent to it."
 msgstr ""
 
+#: includes/class-wc-estonian-shipping-blocks.php:128
+#: woocommerce/checkout/form-shipping-dpd.php:22
+#: woocommerce/checkout/form-shipping-omniva.php:22
+#: woocommerce/checkout/form-shipping-smartpost.php:22
+#: assets/js/checkout-block.js:233
+msgid "Choose terminal"
+msgstr "Выберите посылочный автомат"
+
 #: includes/class-wc-estonian-shipping-blocks.php:140
 msgid "Shipping method the terminals belong to."
 msgstr ""
@@ -343,30 +311,6 @@ msgstr ""
 #: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:121
 msgid ""
 "Shown under the shipping methods on the checkout when this one is chosen."
-msgstr ""
-
-#. translators: %1$s method title, %2$s the error.
-#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:305
-#, php-format
-msgid "%1$s: order could not be sent. %2$s"
-msgstr ""
-
-#. translators: %1$s method title, %2$s order ID
-#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:320
-#, php-format
-msgid "%1$s: order created with ID %2$s."
-msgstr ""
-
-#. translators: %1$s method title, %2$s order ID
-#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:332
-#, php-format
-msgid "%1$s: order updated with ID %2$s."
-msgstr ""
-
-#. translators: %1$s method title, %2$d HTTP status code.
-#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:338
-#, php-format
-msgid "%1$s: order creation failed (HTTP %2$d)."
 msgstr ""
 
 #: includes/methods/class-wc-estonian-shipping-method-dpd-shops-ee.php:20
@@ -483,6 +427,29 @@ msgstr ""
 msgid "%1$s refused the request (HTTP %2$d)."
 msgstr ""
 
+#: includes/shipments/class-wc-esm-connections-notice.php:130
+msgid "Estonian Shipping Methods: connect your carriers"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-connections-notice.php:131
+msgid ""
+"Omniva, DPD, Smartposti and Cleveron can now be connected to the shop: "
+"parcels are registered with the carrier, labels are printed and deliveries "
+"followed straight from the orders list. Nothing is sent until you set it up."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-connections-notice.php:133
+msgid "Set up connections"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-connections-notice.php:135
+msgid "Do not show again"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-connections-notice.php:182
+msgid "The link has expired. Reload the page and try again."
+msgstr ""
+
 #: includes/shipments/class-wc-esm-order-list.php:59
 msgid "Not sent"
 msgstr ""
@@ -525,7 +492,7 @@ msgid "Returned to sender"
 msgstr ""
 
 #: includes/shipments/class-wc-esm-order-list.php:159
-#: includes/shipments/class-wc-esm-shipment-admin.php:92
+#: includes/shipments/class-wc-esm-shipment-admin.php:89
 msgid "Shipment"
 msgstr ""
 
@@ -535,12 +502,11 @@ msgid "Print shipping label"
 msgstr "Сумма для бесплатной доставки"
 
 #: includes/shipments/class-wc-esm-order-list.php:238
-#: includes/shipments/class-wc-esm-shipment-admin.php:132
+#: includes/shipments/class-wc-esm-shipment-admin.php:129
 msgid "Send to the carrier"
 msgstr ""
 
 #: includes/shipments/class-wc-esm-order-list.php:285
-#: includes/shipments/class-wc-esm-shipment-admin.php:176
 msgid "You are not allowed to do that."
 msgstr ""
 
@@ -550,7 +516,7 @@ msgid "All shipments"
 msgstr "Любое время"
 
 #. translators: 1: shop name, 2: order number.
-#: includes/shipments/class-wc-esm-order-snapshot.php:169
+#: includes/shipments/class-wc-esm-order-snapshot.php:170
 #: includes/shipments/payloads/class-wc-esm-payload-smartpost.php:159
 #, php-format
 msgid "%1$s - Order #%2$s"
@@ -558,68 +524,84 @@ msgstr ""
 
 #: includes/shipments/class-wc-esm-pdf-merger.php:42
 msgid ""
-"Estonian Shipping Methods: labels from more than one carrier cannot be "
+"Estonian Shipping Methods: labels that come in more than one file cannot be "
 "merged into a single PDF until the PDF library is installed. Run composer "
-"install in the plugin directory. Printing one carrier at a time works either "
-"way."
+"install in the plugin directory. Until then only the first file prints, and "
+"the rest are named as not printed."
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-admin.php:118
+#: includes/shipments/class-wc-esm-shipment-admin.php:115
 msgid "This order is not shipped by a carrier this plugin handles."
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-admin.php:124
+#: includes/shipments/class-wc-esm-shipment-admin.php:121
 msgid "Barcode:"
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-admin.php:128
+#: includes/shipments/class-wc-esm-shipment-admin.php:125
 msgid "Last attempt failed:"
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-admin.php:133
+#: includes/shipments/class-wc-esm-shipment-admin.php:130
 msgid "Print the label"
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-admin.php:160
+#: includes/shipments/class-wc-esm-shipment-admin.php:134
+msgid "Waiting in the queue to be sent to the carrier."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-admin.php:156
 msgid "Follow the parcel"
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-admin.php:216
+#: includes/shipments/class-wc-esm-shipment-admin.php:169
 msgid "Print shipping labels"
 msgstr ""
 
 #. translators: %s: carrier name.
-#: includes/shipments/class-wc-esm-shipment-labels.php:83
+#: includes/shipments/class-wc-esm-shipment-labels.php:84
 #, php-format
 msgid "%s does not print labels."
 msgstr ""
 
 #. translators: 1: carrier name, 2: order numbers.
-#: includes/shipments/class-wc-esm-shipment-labels.php:95
+#: includes/shipments/class-wc-esm-shipment-labels.php:96
 #, php-format
 msgid ""
 "%1$s: orders %2$s have not been sent to the carrier yet, so they have no "
 "label."
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-registration.php:170
+#. translators: %s: carrier name.
+#: includes/shipments/class-wc-esm-shipment-labels.php:134
+#, php-format
+msgid ""
+"%s: some labels could not be put in the file and were not printed. Print "
+"them again one order at a time."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-registration.php:187
+msgid "This order is being sent to the carrier right now."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-registration.php:225
 msgid "This order has already been sent to the carrier."
 msgstr ""
 
 #. translators: 1: carrier name, 2: what went wrong.
-#: includes/shipments/class-wc-esm-shipment-registration.php:201
+#: includes/shipments/class-wc-esm-shipment-registration.php:280
 #, php-format
 msgid "%1$s: the shipment was not registered. %2$s"
 msgstr ""
 
 #. translators: 1: carrier name, 2: barcodes.
-#: includes/shipments/class-wc-esm-shipment-registration.php:212
+#: includes/shipments/class-wc-esm-shipment-registration.php:291
 #, php-format
 msgid "%1$s: shipment registered. Barcode %2$s."
 msgstr ""
 
 #. translators: %s: carrier name.
-#: includes/shipments/class-wc-esm-shipment-registration.php:220
+#: includes/shipments/class-wc-esm-shipment-registration.php:299
 #, php-format
 msgid "%s: shipment registered."
 msgstr ""
@@ -646,39 +628,40 @@ msgstr ""
 msgid "Automation"
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:274
+#: includes/shipments/class-wc-esm-shipment-settings.php:287
 msgid "Send to the carrier when the order becomes"
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:278
+#: includes/shipments/class-wc-esm-shipment-settings.php:291
 msgid ""
 "The shipment is registered once, the first time an order reaches this "
 "status. Leave unset to send nothing automatically."
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:281
+#: includes/shipments/class-wc-esm-shipment-settings.php:294
 msgid "Never - I will send them by hand"
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:286
+#: includes/shipments/class-wc-esm-shipment-settings.php:299
 msgid "Tracking text"
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:289
+#: includes/shipments/class-wc-esm-shipment-settings.php:302
+#: includes/shipments/class-wc-esm-shipment-tracking.php:48
 msgid "Your parcel is on its way. Track it here: {tracking_link}"
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:290
+#: includes/shipments/class-wc-esm-shipment-settings.php:303
 msgid ""
 "Shown in order e-mails and under My account, once the parcel has a barcode. "
 "Placeholders: {tracking_code}, {tracking_url}, {tracking_link}, {carrier}."
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:293
+#: includes/shipments/class-wc-esm-shipment-settings.php:306
 msgid "Show the tracking text in"
 msgstr ""
 
-#: includes/shipments/class-wc-esm-shipment-settings.php:299
+#: includes/shipments/class-wc-esm-shipment-settings.php:312
 msgid ""
 "Which customer e-mails carry it. An e-mail sent before the parcel has a "
 "barcode carries nothing."
@@ -740,7 +723,7 @@ msgstr ""
 msgid "User token"
 msgstr ""
 
-#: includes/shipments/providers/class-wc-esm-provider-cleveron.php:124
+#: includes/shipments/providers/class-wc-esm-provider-cleveron.php:157
 msgid "Cleveron created the order but returned no id for it."
 msgstr ""
 
@@ -964,3 +947,34 @@ msgstr "Выберите время доставки"
 msgctxt "empty value label for courier"
 msgid "- Choose timewindow -"
 msgstr "- Выберите время доставки -"
+
+#: assets/js/checkout-block.js:52 assets/js/checkout-block-editor.js:19
+#: assets/js/checkout-block-editor.js:40
+#, fuzzy
+msgid "Parcel terminal"
+msgstr "Сортировать посылочные автоматы по"
+
+#: assets/js/checkout-block.js:189
+#, fuzzy
+msgid "- Choose terminal -"
+msgstr "- Выберите посылочный автомат -"
+
+#: assets/js/checkout-block.js:248
+#, fuzzy, javascript-format
+msgid "%d terminal found"
+msgid_plural "%d terminals found"
+msgstr[0] "Формат отображения посылочных автоматов"
+msgstr[1] "Формат отображения посылочных автоматов"
+msgstr[2] "Формат отображения посылочных автоматов"
+
+#: assets/js/checkout-block-editor.js:23
+msgid ""
+"Lets the customer choose a parcel terminal for the shipping method they "
+"picked."
+msgstr ""
+
+#: assets/js/checkout-block-editor.js:44
+msgid ""
+"A terminal list is shown here when the customer chooses a shipping method "
+"that delivers to parcel terminals."
+msgstr ""
