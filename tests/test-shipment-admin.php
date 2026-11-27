@@ -212,4 +212,61 @@ class Test_Shipment_Admin extends WC_ESM_Test_Case {
 
 		$this->assertSame( array( 'register' ), $actions );
 	}
+
+	/**
+	 * A sent parcel of a carrier that cancels can be cancelled.
+	 *
+	 * @return void
+	 */
+	public function test_a_parcel_not_yet_moving_can_be_cancelled() {
+		$provider = new WC_ESM_Capable_Provider();
+		$provider->declare_features( array( 'labels', 'cancel' ) );
+		$order = new WC_ESM_Shipped_Order( 'capable_method', array( 'ref-1' ) );
+
+		$this->assertContains( 'cancel', WC_ESM_Shipment_Admin::available_actions( $order, $this->registry( $provider ) ) );
+	}
+
+	/**
+	 * Once the carrier reports the parcel moving it has been handed over,
+	 * and there is nothing left to cancel.
+	 *
+	 * @return void
+	 */
+	public function test_a_parcel_on_its_way_cannot_be_cancelled() {
+		$provider = new WC_ESM_Capable_Provider();
+		$provider->declare_features( array( 'labels', 'cancel' ) );
+		$order = new WC_ESM_Shipped_Order( 'capable_method', array( 'ref-1' ) );
+		$order->meta[ WC_ESM_Delivery::STATE ] = WC_ESM_Delivery::IN_TRANSIT;
+
+		$this->assertNotContains( 'cancel', WC_ESM_Shipment_Admin::available_actions( $order, $this->registry( $provider ) ) );
+	}
+
+	/**
+	 * A carrier that cannot cancel is not offered the button.
+	 *
+	 * @return void
+	 */
+	public function test_a_carrier_that_cannot_cancel_is_not_offered_it() {
+		$order = new WC_ESM_Shipped_Order( 'capable_method', array( 'ref-1' ) );
+
+		$this->assertNotContains( 'cancel', WC_ESM_Shipment_Admin::available_actions( $order, $this->registry( new WC_ESM_Capable_Provider() ) ) );
+	}
+
+	/**
+	 * A parcel not yet moving can be updated where the carrier allows it,
+	 * and not once it is on its way.
+	 *
+	 * @return void
+	 */
+	public function test_a_parcel_not_yet_moving_can_be_updated() {
+		$provider = new WC_ESM_Capable_Provider();
+		$provider->declare_features( array( 'update' ) );
+		$order = new WC_ESM_Shipped_Order( 'capable_method', array( 'ref-1' ) );
+
+		$this->assertContains( 'update', WC_ESM_Shipment_Admin::available_actions( $order, $this->registry( $provider ) ) );
+
+		$order->meta[ WC_ESM_Delivery::STATE ] = WC_ESM_Delivery::IN_TRANSIT;
+
+		$this->assertNotContains( 'update', WC_ESM_Shipment_Admin::available_actions( $order, $this->registry( $provider ) ) );
+	}
 }

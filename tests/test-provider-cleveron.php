@@ -326,9 +326,12 @@ class Test_Provider_Cleveron extends WC_ESM_Test_Case {
 	 * @return void
 	 */
 	public function test_there_is_no_update_path() {
-		$this->assertFalse( method_exists( 'WC_ESM_Provider_Cleveron', 'update' ) );
-
 		$provider = $this->provider( array( array( 201, array( 'id' => 'cl-1' ) ) ) );
+
+		$this->assertFalse( $provider->supports( 'update' ) );
+		$this->assertTrue( $provider->update( $this->order(), array( 'cl-1' ) )->is_failure() );
+		$this->assertCount( 0, $provider->fake->calls );
+
 		$provider->register( $this->order() );
 
 		$this->assertSame( 'orders', $provider->fake->endpoint() );

@@ -108,6 +108,36 @@ class WC_ESM_Shipment {
 	}
 
 	/**
+	 * Forget a shipment the carrier has cancelled.
+	 *
+	 * Everything that would call the order sent goes - barcodes, label,
+	 * delivery state and its next check - so the order reads as never sent
+	 * and can be sent again.
+	 *
+	 * @param WC_Order $order Order.
+	 *
+	 * @return void
+	 */
+	public static function forget( $order ) {
+		$keys = array(
+			self::BARCODES,
+			self::LABEL_REFS,
+			self::LABEL_PRINTED,
+			self::ERROR,
+			WC_ESM_Delivery::STATE,
+			WC_ESM_Delivery::SINCE,
+			WC_ESM_Delivery::NEXT_CHECK,
+			WC_ESM_Delivery::FINISHED,
+		);
+
+		foreach ( $keys as $key ) {
+			$order->delete_meta_data( $key );
+		}
+
+		$order->save();
+	}
+
+	/**
 	 * Add parcel numbers that arrived after the shipment was registered.
 	 *
 	 * DPD issues them only when the label is printed, so they reach the order

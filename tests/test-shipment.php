@@ -305,4 +305,30 @@ class Test_Shipment extends WC_ESM_Test_Case {
 		$this->assertArrayNotHasKey( WC_ESM_Shipment::BARCODES, $order->meta );
 		$this->assertSame( array( 'cl-1' ), $order->meta[ WC_ESM_Shipment::LABEL_REFS ] );
 	}
+
+	/**
+	 * A cancelled shipment leaves nothing behind that would call the order
+	 * sent: no barcode, no label, no delivery state, no next check.
+	 *
+	 * @return void
+	 */
+	public function test_forgetting_a_shipment_leaves_the_order_unsent() {
+		require_once WC_ESM_PLUGIN_DIR . '/includes/shipments/class-wc-esm-delivery.php';
+
+		$order       = new WC_ESM_Fake_Order();
+		$order->meta = array(
+			WC_ESM_Shipment::BARCODES      => array( 'CE1' ),
+			WC_ESM_Shipment::LABEL_REFS    => array( 'CE1' ),
+			WC_ESM_Shipment::LABEL_PRINTED => 1700000000,
+			WC_ESM_Shipment::ERROR         => 'Earlier trouble.',
+			WC_ESM_Delivery::NEXT_CHECK    => 1700000000,
+			'_unrelated'                   => 'kept',
+		);
+
+		WC_ESM_Shipment::forget( $order );
+
+		$this->assertFalse( WC_ESM_Shipment::is_registered( $order ) );
+		$this->assertSame( array( '_unrelated' => 'kept' ), $order->meta );
+		$this->assertGreaterThan( 0, $order->saves );
+	}
 }

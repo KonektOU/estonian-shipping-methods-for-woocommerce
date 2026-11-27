@@ -92,7 +92,7 @@ class WC_ESM_Provider_Omniva extends WC_ESM_Shipment_Provider {
 	 *
 	 * @var array
 	 */
-	protected $features = array( 'labels', 'tracking', 'delivery', 'cod', 'return' );
+	protected $features = array( 'labels', 'tracking', 'delivery', 'cod', 'return', 'cancel', 'update' );
 
 	/**
 	 * Id.
@@ -284,6 +284,78 @@ class WC_ESM_Provider_Omniva extends WC_ESM_Shipment_Provider {
 		return WC_ESM_Shipment_Result::success(
 			array( 'pdfs' => array_map( 'base64_decode', $labels ) )
 		);
+	}
+
+	/**
+	 * Send the receiver again for parcels already registered.
+	 *
+	 * Omniva's updateShipment takes the receiver and delivery channel the
+	 * same way registration does, so they come from the same payload. Omniva
+	 * says relabelling on its side is currently disabled, so a changed
+	 * address may still need the label printed again here.
+	 *
+	 * @param array $snapshot Order snapshot.
+	 * @param array $barcodes Barcodes.
+	 *
+	 * @return WC_ESM_Shipment_Result
+	 */
+	public function update( $snapshot, $barcodes ) {
+		$barcodes = array_values( array_filter( (array) $barcodes ) );
+
+		if ( ! $barcodes ) {
+			return WC_ESM_Shipment_Result::failure( __( 'There is nothing to update.', 'wc-estonian-shipping-methods' ) );
+		}
+
+		$payload  = WC_ESM_Payload_Omniva::build( $snapshot, $this->get_settings() );
+		$shipment = $payload['shipments'][0];
+
+		foreach ( $barcodes as $barcode ) {
+			$response = $this->client()->post(
+				'shipments',
+				array(
+					'customerCode'      => $payload['customerCode'],
+					'barcode'           => (string) $barcode,
+					'needsRelabel'      => false,
+					'deliveryChannel'   => $shipment['deliveryChannel'],
+					'receiverAddressee' => $shipment['receiverAddressee'],
+				)
+			);
+
+			if ( ! $response->ok() ) {
+				return $this->refusal( $response, $this->what_it_said( $response ) );
+			}
+		}
+
+		return WC_ESM_Shipment_Result::success( array( 'barcodes' => $barcodes ) );
+	}
+
+	/**
+	 * Cancel parcels not yet handed over to Omniva.
+	 *
+	 * Omniva takes one barcode per request. The first it refuses stops the
+	 * rest, so the shop is told about it while the order still holds every
+	 * barcode.
+	 *
+	 * @param array $barcodes Barcodes.
+	 *
+	 * @return WC_ESM_Shipment_Result
+	 */
+	public function cancel( $barcodes ) {
+		$barcodes = array_values( array_filter( (array) $barcodes ) );
+
+		if ( ! $barcodes ) {
+			return WC_ESM_Shipment_Result::failure( __( 'There is nothing to cancel.', 'wc-estonian-shipping-methods' ) );
+		}
+
+		foreach ( $barcodes as $barcode ) {
+			$response = $this->client()->post( 'shipments/cancel', array( 'barcode' => (string) $barcode ) );
+
+			if ( ! $response->ok() ) {
+				return $this->refusal( $response, $this->what_it_said( $response ) );
+			}
+		}
+
+		return WC_ESM_Shipment_Result::success( array( 'barcodes' => $barcodes ) );
 	}
 
 	/**

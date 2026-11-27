@@ -132,6 +132,19 @@ class Test_Order_List extends WC_ESM_Test_Case {
 	}
 
 	/**
+	 * A parcel that can still be cancelled offers it, which is also what lets
+	 * the endpoint accept the order screen's cancel button.
+	 *
+	 * @return void
+	 */
+	public function test_a_cancellable_parcel_offers_cancelling() {
+		$provider = new WC_ESM_Capable_Provider();
+		$provider->declare_features( array( 'labels', 'cancel' ) );
+
+		$this->assertSame( array( 'label', 'cancel' ), WC_ESM_Order_List::actions( new WC_ESM_Shipped_Order( 'capable_method', array( 'ref-1' ) ), $this->registry( $provider ), false ) );
+	}
+
+	/**
 	 * An unsent or refused order offers sending.
 	 *
 	 * @return void

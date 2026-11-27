@@ -61,6 +61,60 @@ class WC_ESM_Answering_Provider extends WC_ESM_Shipment_Provider {
 
 		return $this->answer ? $this->answer : WC_ESM_Shipment_Result::success( array( 'barcodes' => array( 'B1' ) ) );
 	}
+
+	/**
+	 * What cancel() will answer.
+	 *
+	 * @var WC_ESM_Shipment_Result|null
+	 */
+	public $cancel_answer = null;
+
+	/**
+	 * Barcodes it was asked to cancel.
+	 *
+	 * @var array
+	 */
+	public $cancelled = array();
+
+	/**
+	 * Cancel as instructed.
+	 *
+	 * @param array $barcodes Barcodes.
+	 *
+	 * @return WC_ESM_Shipment_Result
+	 */
+	public function update( $snapshot, $barcodes ) {
+		$this->updated = $barcodes;
+
+		return $this->update_answer ? $this->update_answer : WC_ESM_Shipment_Result::success();
+	}
+
+	/**
+	 * What update() will answer.
+	 *
+	 * @var WC_ESM_Shipment_Result|null
+	 */
+	public $update_answer = null;
+
+	/**
+	 * Barcodes it was asked to update.
+	 *
+	 * @var array
+	 */
+	public $updated = array();
+
+	/**
+	 * Cancel as instructed.
+	 *
+	 * @param array $barcodes Barcodes.
+	 *
+	 * @return WC_ESM_Shipment_Result
+	 */
+	public function cancel( $barcodes ) {
+		$this->cancelled = $barcodes;
+
+		return $this->cancel_answer ? $this->cancel_answer : WC_ESM_Shipment_Result::success();
+	}
 }
 
 /**
@@ -351,5 +405,67 @@ class Test_Shipment_Registration extends WC_ESM_Test_Case {
 		$this->assertSame( 'already_registered', $result->get_code() );
 		$this->assertSame( 0, $provider->asked );
 		$this->assertArrayNotHasKey( 'wc_esm_sending_7', $GLOBALS['wc_esm_options'] );
+	}
+
+	/**
+	 * A cancelled shipment leaves the order unsent, so it can be sent again,
+	 * and says so in a note.
+	 *
+	 * @return void
+	 */
+	public function test_a_cancelled_shipment_leaves_the_order_unsent() {
+		$order = $this->order();
+		$order->meta[ WC_ESM_Shipment::BARCODES ] = array( 'CE1' );
+		$provider = new WC_ESM_Answering_Provider();
+
+		$result = WC_ESM_Shipment_Registration::cancel( $order, $provider );
+
+		$this->assertTrue( $result->is_success() );
+		$this->assertSame( array( 'CE1' ), $provider->cancelled );
+		$this->assertFalse( WC_ESM_Shipment::is_registered( $order ) );
+		$this->assertCount( 1, $order->notes );
+		$this->assertStringContainsString( 'CE1', $order->notes[0] );
+	}
+
+	/**
+	 * A cancel the carrier refuses keeps the shipment: the parcel is still
+	 * theirs, and the reason goes into the note.
+	 *
+	 * @return void
+	 */
+	public function test_a_refused_cancel_keeps_the_shipment() {
+		$order = $this->order();
+		$order->meta[ WC_ESM_Shipment::BARCODES ] = array( 'CE1' );
+		$provider                = new WC_ESM_Answering_Provider();
+		$provider->cancel_answer = WC_ESM_Shipment_Result::failure( 'Already handed over.' );
+
+		$result = WC_ESM_Shipment_Registration::cancel( $order, $provider );
+
+		$this->assertTrue( $result->is_failure() );
+		$this->assertTrue( WC_ESM_Shipment::is_registered( $order ) );
+		$this->assertStringContainsString( 'Already handed over.', $order->notes[0] );
+	}
+
+	/**
+	 * An update sends the order as it is now for the barcode it has, keeps
+	 * the shipment either way, and says how it went in a note.
+	 *
+	 * @return void
+	 */
+	public function test_an_update_keeps_the_shipment_and_leaves_a_note() {
+		$order = $this->order();
+		$order->meta[ WC_ESM_Shipment::BARCODES ] = array( 'CE1' );
+		$provider = new WC_ESM_Answering_Provider();
+
+		$this->assertTrue( WC_ESM_Shipment_Registration::update( $order, WC_ESM_Order_Snapshot::make( $this->snapshot() ), $provider )->is_success() );
+		$this->assertSame( array( 'CE1' ), $provider->updated );
+		$this->assertTrue( WC_ESM_Shipment::is_registered( $order ) );
+		$this->assertStringContainsString( 'CE1', $order->notes[0] );
+
+		$provider->update_answer = WC_ESM_Shipment_Result::failure( 'Too late.' );
+		WC_ESM_Shipment_Registration::update( $order, WC_ESM_Order_Snapshot::make( $this->snapshot() ), $provider );
+
+		$this->assertTrue( WC_ESM_Shipment::is_registered( $order ) );
+		$this->assertStringContainsString( 'Too late.', $order->notes[1] );
 	}
 }

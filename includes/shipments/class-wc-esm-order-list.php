@@ -124,7 +124,8 @@ class WC_ESM_Order_List {
 	 * @param WC_ESM_Shipment_Registry|null $registry Registry.
 	 * @param bool|callable|null            $queued   Whether it is queued.
 	 *
-	 * @return array Any of: label, register.
+	 * @return array Any of: label, register, update, cancel. The row shows
+	 *               only the first two; the rest are on the order screen.
 	 */
 	public static function actions( $order, $registry = null, $queued = null ) {
 		$state = self::state( $order, $registry, $queued );
@@ -133,7 +134,7 @@ class WC_ESM_Order_List {
 			return array();
 		}
 
-		return array_values( array_intersect( array( 'label', 'register' ), WC_ESM_Shipment_Admin::available_actions( $order, $registry ) ) );
+		return array_values( array_intersect( array( 'label', 'register', 'update', 'cancel' ), WC_ESM_Shipment_Admin::available_actions( $order, $registry ) ) );
 	}
 
 	/**
@@ -238,7 +239,10 @@ class WC_ESM_Order_List {
 			'register' => __( 'Send to the carrier', 'wc-estonian-shipping-methods' ),
 		);
 
-		foreach ( self::actions( $order ) as $action ) {
+		// Updating and cancelling change a parcel already with the carrier -
+		// cancelling for good - so they are not one click away in a list of
+		// rows; the order screen offers them, and asks first.
+		foreach ( array_intersect( self::actions( $order ), array_keys( $names ) ) as $action ) {
 			$actions[ 'wc_esm_' . $action ] = array(
 				'url'    => self::action_url( $action, $order->get_id() ),
 				'name'   => $names[ $action ],
@@ -302,6 +306,20 @@ class WC_ESM_Order_List {
 			exit;
 		}
 
+		if ( 'update' === $what ) {
+			$result = WC_ESM_Shipment_Registration::update( $order, WC_ESM_Order_Snapshot::from_order( $order ), WC_ESM_Shipment_Registration::provider_for( $order ) );
+
+			wp_safe_redirect( $result->is_success() ? $back : add_query_arg( 'wc_esm_problems', rawurlencode( $result->get_message() ), $back ) );
+			exit;
+		}
+
+		if ( 'cancel' === $what ) {
+			$result = WC_ESM_Shipment_Registration::cancel( $order, WC_ESM_Shipment_Registration::provider_for( $order ) );
+
+			wp_safe_redirect( $result->is_success() ? $back : add_query_arg( 'wc_esm_problems', rawurlencode( $result->get_message() ), $back ) );
+			exit;
+		}
+
 		$outcome = WC_ESM_Shipment_Labels::collect( array( $order ), WC_ESM_Shipment_Registry::instance() );
 
 		if ( '' !== $outcome['pdf'] ) {
@@ -313,7 +331,7 @@ class WC_ESM_Order_List {
 	}
 
 	/**
-	 * Say what could not be printed, after a row button or the bulk action.
+	 * Say what went wrong after a row button, the bulk action or a cancel.
 	 *
 	 * @return void
 	 */

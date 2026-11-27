@@ -26,7 +26,8 @@ class WC_ESM_Shipment_Admin {
 	 * @return void
 	 */
 	public static function init() {
-		add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_box' ) );
+		// After the terminal chosen for the order, which is at 20.
+		add_action( 'woocommerce_admin_order_data_after_shipping_address', array( __CLASS__, 'render_panel' ), 30 );
 		add_filter( 'bulk_actions-edit-shop_order', array( __CLASS__, 'add_bulk_actions' ) );
 		add_filter( 'bulk_actions-woocommerce_page_wc-orders', array( __CLASS__, 'add_bulk_actions' ) );
 		add_filter( 'handle_bulk_actions-edit-shop_order', array( __CLASS__, 'handle_bulk_action' ), 10, 3 );
@@ -60,6 +61,16 @@ class WC_ESM_Shipment_Admin {
 			$actions[] = 'label';
 		}
 
+		// Once the carrier reports the parcel moving it has been handed over,
+		// and carriers change or cancel only what they have not been handed.
+		$moving = '' !== WC_ESM_Delivery::state( $order );
+
+		foreach ( array( 'update', 'cancel' ) as $change ) {
+			if ( ! $moving && $provider->supports( $change ) ) {
+				$actions[] = $change;
+			}
+		}
+
 		if ( $provider->supports( 'tracking' ) ) {
 			$barcodes = WC_ESM_Shipment::barcodes( $order );
 			$barcode  = $barcodes ? reset( $barcodes ) : '';
@@ -75,87 +86,92 @@ class WC_ESM_Shipment_Admin {
 	}
 
 	/**
-	 * The metabox on the order screen.
+	 * The shipment, under the order's shipping address and the terminal
+	 * chosen for it, where the rest of the delivery already is.
+	 *
+	 * @param WC_Order $order Order.
 	 *
 	 * @return void
 	 */
-	public static function add_meta_box() {
-		$screen = class_exists( '\Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController' ) && wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController::class )->custom_orders_table_usage_is_enabled()
-			? wc_get_page_screen_id( 'shop-order' )
-			: 'shop_order';
-
-		add_meta_box(
-			'wc-esm-shipment',
-			__( 'Shipment', 'wc-estonian-shipping-methods' ),
-			array( __CLASS__, 'render_meta_box' ),
-			$screen,
-			'side'
-		);
-	}
-
-	/**
-	 * What the metabox shows.
-	 *
-	 * @param mixed $post_or_order Post or order.
-	 *
-	 * @return void
-	 */
-	public static function render_meta_box( $post_or_order ) {
-		$order = $post_or_order instanceof WC_Order ? $post_or_order : wc_get_order( $post_or_order->ID );
-
-		if ( ! $order ) {
+	public static function render_panel( $order ) {
+		if ( ! $order instanceof WC_Order ) {
 			return;
 		}
 
-		$actions  = self::available_actions( $order );
+		$provider = WC_ESM_Shipment_Registration::provider_for( $order );
+
+		if ( ! $provider ) {
+			return;
+		}
+
+		$state    = WC_ESM_Order_List::state( $order );
+		$states   = WC_ESM_Order_List::states();
 		$barcodes = WC_ESM_Shipment::barcodes( $order );
 		$error    = WC_ESM_Shipment::error( $order );
+		$track    = in_array( 'track', self::available_actions( $order ), true );
 
-		if ( ! $actions && ! $barcodes ) {
-			echo '<p>' . esc_html__( 'This order is not shipped by a carrier this plugin handles.', 'wc-estonian-shipping-methods' ) . '</p>';
+		echo '<div class="wc-esm-shipment" style="clear:both;">';
 
-			return;
-		}
-
-		if ( $barcodes ) {
-			echo '<p>' . esc_html__( 'Barcode:', 'wc-estonian-shipping-methods' ) . ' ' . esc_html( implode( ', ', $barcodes ) ) . '</p>';
-		}
-
-		if ( '' !== $error ) {
-			echo '<p class="wc-esm-error"><strong>' . esc_html__( 'Last attempt failed:', 'wc-estonian-shipping-methods' ) . '</strong> ' . esc_html( $error ) . '</p>';
-		}
-
-		$labels = array(
-			'register' => __( 'Send to the carrier', 'wc-estonian-shipping-methods' ),
-			'label'    => __( 'Print the label', 'wc-estonian-shipping-methods' ),
+		printf(
+			'<p><strong>%s</strong><br>%s</p>',
+			/* translators: %s: carrier */
+			esc_html( sprintf( __( '%s shipment:', 'wc-estonian-shipping-methods' ), $provider->get_title() ) ),
+			esc_html( isset( $states[ $state ] ) ? $states[ $state ] : '' )
 		);
 
-		if ( 'queued' === WC_ESM_Order_List::state( $order ) ) {
+		if ( $barcodes ) {
+			$codes = array();
+
+			foreach ( $barcodes as $barcode ) {
+				$url     = $track ? $provider->get_tracking_url( $barcode ) : '';
+				$codes[] = '' !== $url
+					? sprintf( '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_url( $url ), esc_html( $barcode ) )
+					: esc_html( $barcode );
+			}
+
+			printf( '<p><strong>%s</strong><br>%s</p>', esc_html__( 'Barcode:', 'wc-estonian-shipping-methods' ), implode( ', ', $codes ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+		}
+
+		if ( '' !== $error && ! $barcodes ) {
+			printf( '<p class="wc-esm-error" style="color:#b32d2e;"><strong>%s</strong> %s</p>', esc_html__( 'Last attempt failed:', 'wc-estonian-shipping-methods' ), esc_html( $error ) );
+		}
+
+		if ( 'queued' === $state ) {
 			echo '<p>' . esc_html__( 'Waiting in the queue to be sent to the carrier.', 'wc-estonian-shipping-methods' ) . '</p>';
 		}
 
-		// Links to the orders list's own endpoint, not a form: this box sits
+		$buttons = array(
+			'register' => array( 'button', __( 'Send to the carrier', 'wc-estonian-shipping-methods' ), '' ),
+			'update'   => array( 'button', __( 'Update the shipment', 'wc-estonian-shipping-methods' ), __( 'Send the order\'s current receiver and parcel terminal to the carrier for this shipment? Save the order first if you changed them. Print the label again afterwards if the address on it changed.', 'wc-estonian-shipping-methods' ) ),
+			'label'    => array( 'button', __( 'Print the label', 'wc-estonian-shipping-methods' ), '' ),
+			'cancel'   => array( 'button-link button-link-delete', __( 'Cancel the shipment', 'wc-estonian-shipping-methods' ), __( 'Cancel this shipment with the carrier? This cannot be undone: the barcode stops working, and sending the order again gives it a new one.', 'wc-estonian-shipping-methods' ) ),
+		);
+
+		// Links to the orders list's own endpoint, not a form: this sits
 		// inside the order's edit form, and a form inside a form submits the
 		// whole order with our nonce in place of its own. The list decides
 		// the buttons too, so a queued order offers no second send here.
-		foreach ( WC_ESM_Order_List::actions( $order ) as $action ) {
-			printf(
-				'<a class="button" href="%s">%s</a> ',
-				esc_url( WC_ESM_Order_List::action_url( $action, $order->get_id() ) ),
-				esc_html( $labels[ $action ] )
-			);
+		$actions = array_intersect( array_keys( $buttons ), WC_ESM_Order_List::actions( $order ) );
+
+		if ( $actions ) {
+			echo '<p class="wc-esm-shipment-actions" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">';
+
+			foreach ( $actions as $action ) {
+				list( $class, $label, $confirm ) = $buttons[ $action ];
+
+				printf(
+					'<a class="%s" href="%s"%s>%s</a>',
+					esc_attr( $class ),
+					esc_url( WC_ESM_Order_List::action_url( $action, $order->get_id() ) ),
+					'' !== $confirm ? ' onclick="return window.confirm(' . esc_attr( wp_json_encode( $confirm ) ) . ');"' : '',
+					esc_html( $label )
+				);
+			}
+
+			echo '</p>';
 		}
 
-		if ( in_array( 'track', $actions, true ) ) {
-			$provider = WC_ESM_Shipment_Registration::provider_for( $order );
-			$barcode  = reset( $barcodes );
-
-			printf(
-				'<p><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></p>',
-				esc_url( $provider->get_tracking_url( $barcode ) ),
-				esc_html__( 'Follow the parcel', 'wc-estonian-shipping-methods' )
-			);
-		}
+		echo '</div>';
 	}
 
 	/**

@@ -216,6 +216,73 @@ class WC_ESM_Shipment_Registration {
 	}
 
 	/**
+	 * Send the order as it is now to the carrier for the shipment it already
+	 * has - after the receiver or the parcel terminal changed.
+	 *
+	 * The shipment stays either way: a refused update leaves the parcel as
+	 * it was registered, which is what the note says.
+	 *
+	 * @param WC_Order                 $order    Order.
+	 * @param array                    $snapshot Order snapshot.
+	 * @param WC_ESM_Shipment_Provider $provider Carrier.
+	 *
+	 * @return WC_ESM_Shipment_Result
+	 */
+	public static function update( $order, $snapshot, $provider ) {
+		$barcodes = WC_ESM_Shipment::barcodes( $order );
+
+		try {
+			$result = $provider->update( $snapshot, $barcodes );
+		} catch ( \Throwable $e ) {
+			$result = WC_ESM_Shipment_Result::failure( $e->getMessage() );
+		}
+
+		$order->add_order_note(
+			$result->is_success()
+				/* translators: 1: carrier, 2: barcodes */
+				? sprintf( __( '%1$s: shipment %2$s was updated with the order\'s current details.', 'wc-estonian-shipping-methods' ), $provider->get_title(), implode( ', ', $barcodes ) )
+				/* translators: 1: carrier, 2: what the carrier said */
+				: sprintf( __( '%1$s: the shipment was not updated. %2$s', 'wc-estonian-shipping-methods' ), $provider->get_title(), $result->get_message() )
+		);
+
+		return $result;
+	}
+
+	/**
+	 * Ask the carrier to cancel an order's shipment, and write down what it
+	 * said.
+	 *
+	 * Only a cancel the carrier confirmed clears the order: a refused one
+	 * means the parcel is still the carrier's, so its barcode stays.
+	 *
+	 * @param WC_Order                 $order    Order.
+	 * @param WC_ESM_Shipment_Provider $provider Carrier.
+	 *
+	 * @return WC_ESM_Shipment_Result
+	 */
+	public static function cancel( $order, $provider ) {
+		$barcodes = WC_ESM_Shipment::barcodes( $order );
+
+		try {
+			$result = $provider->cancel( $barcodes );
+		} catch ( \Throwable $e ) {
+			$result = WC_ESM_Shipment_Result::failure( $e->getMessage() );
+		}
+
+		if ( $result->is_success() ) {
+			WC_ESM_Shipment::forget( $order );
+
+			/* translators: 1: carrier, 2: barcodes */
+			$order->add_order_note( sprintf( __( '%1$s: shipment %2$s was cancelled.', 'wc-estonian-shipping-methods' ), $provider->get_title(), implode( ', ', $barcodes ) ) );
+		} else {
+			/* translators: 1: carrier, 2: what the carrier said */
+			$order->add_order_note( sprintf( __( '%1$s: the shipment was not cancelled. %2$s', 'wc-estonian-shipping-methods' ), $provider->get_title(), $result->get_message() ) );
+		}
+
+		return $result;
+	}
+
+	/**
 	 * The answer for an order that has a shipment already.
 	 *
 	 * @return WC_ESM_Shipment_Result

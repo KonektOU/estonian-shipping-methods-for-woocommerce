@@ -139,6 +139,103 @@ class Test_Provider_Omniva extends WC_ESM_Test_Case {
 
 		$this->assertTrue( $provider->supports( 'return' ) );
 		$this->assertTrue( $provider->supports( 'labels' ) );
+		$this->assertTrue( $provider->supports( 'cancel' ) );
+		$this->assertTrue( $provider->supports( 'update' ) );
+	}
+
+	/**
+	 * A parcel not yet handed over is cancelled by its barcode alone.
+	 *
+	 * @return void
+	 */
+	public function test_a_parcel_is_cancelled_by_its_barcode() {
+		$provider = $this->provider( array( array( 200, array( 'barcode' => 'CE1' ) ) ) );
+
+		$result = $provider->cancel( array( 'CE1' ) );
+
+		$this->assertTrue( $result->is_success() );
+		$this->assertSame( 'shipments/cancel', $provider->fake->endpoint() );
+		$this->assertSame( array( 'barcode' => 'CE1' ), $provider->fake->body() );
+	}
+
+	/**
+	 * A parcel Omniva will not cancel - one already handed over, say - fails
+	 * with Omniva's own words.
+	 *
+	 * @return void
+	 */
+	public function test_a_refused_cancel_carries_omnivas_own_words() {
+		$provider = $this->provider(
+			array(
+				array(
+					400,
+					array( 'errors' => array( array( 'msg' => 'Shipment already handed over' ) ) ),
+				),
+			)
+		);
+
+		$result = $provider->cancel( array( 'CE1' ) );
+
+		$this->assertTrue( $result->is_failure() );
+		$this->assertStringContainsString( 'Shipment already handed over', $result->get_message() );
+	}
+
+	/**
+	 * An accepted parcel comes back with the barcode Omniva assigned.
+	 *
+	 * @return void
+	 */
+	public function test_an_accepted_parcel_comes_back_with_its_barcode() {
+		$provider = $this->provider(
+			array(
+				array(
+					200,
+					array(
+						'savedShipments'  => array( array( 'clientItemId' => '1001', 'barcode' => 'CE123456789EE' ) ),
+						'failedShipments' => array(),
+					),
+				),
+			)
+		);
+
+		$result = $provider->register( WC_ESM_Order_Snapshot::make( $this->snapshot() ) );
+
+		$this->assertTrue( $result->is_success() );
+		$this->assertSame( array( 'CE123456789EE' ), $result->get( 'barcodes' ) );
+		$this->assertSame( 'shipments/business-to-client', $provider->fake->endpoint() );
+	}
+
+	/**
+	 * A rejection is a failure, and Omniva's own words are what the shop is
+	 * shown: "HTTP 400" alone tells a shopkeeper nothing.
+	 *
+	 * @return void
+	 */
+	public function test_a_rejection_carries_omnivas_own_words() {
+		$provider = $this->provider(
+			array(
+				array(
+					400,
+					array( 'errors' => array( array( 'msg' => 'offloadPostcode is invalid' ) ) ),
+				),
+			)
+		);
+
+		$result = $provider->register( WC_ESM_Order_Snapshot::make( $this->snapshot() ) );
+
+		$this->assertTrue( $result->is_failure() );
+		$this->assertStringContainsString( 'offloadPostcode is invalid', $result->get_message() );
+	}
+
+	/**
+	 * A 200 with no barcode is a failure: nothing can be printed or tracked.
+	 *
+	 * @return void
+	 */
+	public function test_a_200_without_a_barcode_is_a_failure() {
+		$provider = $this->provider( array( array( 200, array( 'savedShipments' => array() ) ) ) );
+
+		$this->assertTrue( $provider->register( WC_ESM_Order_Snapshot::make( $this->snapshot() ) )->is_failure() );
 	}
 
 	/**
@@ -416,5 +513,41 @@ class Test_Provider_Omniva extends WC_ESM_Test_Case {
 			$this->assertSame( WC_ESM_Delivery::DELIVERED, $buffer['CE1']['state'] );
 			$this->assertSame( WC_ESM_Provider_Omniva::FEED_PAGE, $GLOBALS['wc_esm_options'][ WC_ESM_Provider_Omniva::FEED_CURSOR ] );
 		}
+	}
+
+	/**
+	 * An update sends the receiver as registration would, against the
+	 * barcode Omniva already gave the parcel.
+	 *
+	 * @return void
+	 */
+	public function test_an_update_sends_the_receiver_again_for_the_barcode() {
+		$provider = $this->provider( array( array( 200, array( 'resultCode' => 'OK', 'barcode' => 'CE1' ) ) ) );
+		$provider->set_settings( array( 'customer_code' => '66201' ) );
+
+		$result = $provider->update( WC_ESM_Order_Snapshot::make( $this->snapshot() ), array( 'CE1' ) );
+		$body   = $provider->fake->body();
+
+		$this->assertTrue( $result->is_success() );
+		$this->assertSame( 'shipments', $provider->fake->endpoint() );
+		$this->assertSame( 'CE1', $body['barcode'] );
+		$this->assertSame( '66201', $body['customerCode'] );
+		$this->assertFalse( $body['needsRelabel'] );
+		$this->assertSame( 'PARCEL_MACHINE', $body['deliveryChannel'] );
+		$this->assertArrayHasKey( 'receiverAddressee', $body );
+	}
+
+	/**
+	 * A refused update carries Omniva's own words.
+	 *
+	 * @return void
+	 */
+	public function test_a_refused_update_carries_omnivas_own_words() {
+		$provider = $this->provider( array( array( 400, array( 'errors' => array( array( 'msg' => 'Shipment already delivered' ) ) ) ) ) );
+
+		$result = $provider->update( WC_ESM_Order_Snapshot::make( $this->snapshot() ), array( 'CE1' ) );
+
+		$this->assertTrue( $result->is_failure() );
+		$this->assertStringContainsString( 'Shipment already delivered', $result->get_message() );
 	}
 }

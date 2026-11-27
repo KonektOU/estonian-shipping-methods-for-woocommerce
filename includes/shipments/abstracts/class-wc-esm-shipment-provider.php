@@ -159,6 +159,30 @@ abstract class WC_ESM_Shipment_Provider {
 	}
 
 	/**
+	 * Send an order's receiver again for a shipment already registered,
+	 * after the order changed.
+	 *
+	 * @param array $snapshot Carrier-independent view of the order as it is now.
+	 * @param array $barcodes Barcodes of the order's shipment.
+	 *
+	 * @return WC_ESM_Shipment_Result
+	 */
+	public function update( $snapshot, $barcodes ) {
+		return WC_ESM_Shipment_Result::unsupported( 'update' );
+	}
+
+	/**
+	 * Cancel parcels the carrier has not been handed yet.
+	 *
+	 * @param array $barcodes Barcodes of one order's shipment.
+	 *
+	 * @return WC_ESM_Shipment_Result
+	 */
+	public function cancel( $barcodes ) {
+		return WC_ESM_Shipment_Result::unsupported( 'cancel' );
+	}
+
+	/**
 	 * Where a customer can follow a parcel.
 	 *
 	 * An empty string means there is nowhere: callers building a link fall
