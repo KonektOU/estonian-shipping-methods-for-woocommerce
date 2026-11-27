@@ -1,9 +1,12 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Estonian Shipping Methods for WooCommerce\n"
-"POT-Creation-Date: 2017-10-03 14:07+0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-25 09:06+0200\n"
 "PO-Revision-Date: 2017-11-26 01:51+0200\n"
+"Last-Translator: \n"
 "Language-Team: Konekt OÜ <info@konekt.ee>\n"
+"Language: lv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -15,84 +18,104 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : "
 "2);\n"
 "X-Poedit-SourceCharset: UTF-8\n"
-"Last-Translator: \n"
-"Language: lv\n"
 "X-Poedit-SearchPath-0: .\n"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:60
+#: estonian-shipping-methods-for-woocommerce.php:186
+#: assets/js/checkout-block.js:216
+#, fuzzy
+msgid "Search by town or terminal name"
+msgstr "Tikai pakomāta vārdu"
+
+#: estonian-shipping-methods-for-woocommerce.php:187
+#: assets/js/checkout-block.js:217
+#, fuzzy
+msgid "Search terminals"
+msgstr "Sakārtot pakomātus pēc"
+
+#. translators: %d: number of terminals matching the search.
+#: estonian-shipping-methods-for-woocommerce.php:189
+#, fuzzy, php-format
+msgid "%d terminals found"
+msgstr "Pakomāta formāts"
+
+#: estonian-shipping-methods-for-woocommerce.php:190
+#: assets/js/checkout-block.js:249
+msgid "No terminals match that search."
+msgstr ""
+
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:73
 msgid "Chosen terminal"
 msgstr "Izvēlētais pakomāts"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:72
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:118
 msgid "Terminals format"
 msgstr "Pakomāta formāts"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:76
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:122
 msgid "Only terminal name"
 msgstr "Tikai pakomāta vārdu"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:77
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:123
 msgid "Name with address"
 msgstr "Nosaukums ar adresi"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:81
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:127
 msgid "Sort terminals by"
 msgstr "Sakārtot pakomātus pēc"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:85
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:131
 msgid "No sorting"
 msgstr "Bez kārtošanas"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:86
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:132
 msgid "Alphabetically"
 msgstr "Alfabētiski"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:87
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:133
 msgid "Bigger cities first, then alphabetically the rest"
 msgstr "Lielākās pilsētas vispirms, pēc tam alfabēta secībā"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:91
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:137
 msgid "Group terminals"
 msgstr "Grupēt termināļus"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:95
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:141
 msgid "By cities"
 msgstr "Pēc pilsētām"
 
-#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:229
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:355
+#: includes/class-wc-estonian-shipping-blocks.php:235
+#: assets/js/checkout-block.js:82
 msgid "Please select a parcel terminal"
 msgstr "Lūdzu izvēlaties sūtījuma pakomātu"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:45
-msgid "Enable method"
-msgstr "Iespējot metodi"
+#. translators: %s: terminal ID
+#: includes/abstracts/class-wc-estonian-shipping-method-terminals.php:920
+#, fuzzy, php-format
+msgid "Terminal #%s"
+msgstr "Pakomāta formāts"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:48
-#: includes/abstracts/class-wc-estonian-shipping-method.php:77
-msgid "Enable"
-msgstr "Iespējot"
-
-#: includes/abstracts/class-wc-estonian-shipping-method.php:51
+#: includes/abstracts/class-wc-estonian-shipping-method.php:97
 msgid "Title"
 msgstr "Nosaukums"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:53
+#: includes/abstracts/class-wc-estonian-shipping-method.php:99
 msgid "This controls the title which user sees during checkout."
 msgstr "Šis kontrolē nosaukumu, kas tiks parādīts lietotājam pie pasūtīšanas"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:58
+#: includes/abstracts/class-wc-estonian-shipping-method.php:104
 msgid "Shipping price"
 msgstr "Piegādes cena"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:61
+#: includes/abstracts/class-wc-estonian-shipping-method.php:107
 msgid "Without taxes"
 msgstr "Bez nodokļiem"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:66
+#: includes/abstracts/class-wc-estonian-shipping-method.php:112
 msgid "Free shipping amount"
 msgstr "Bezmaksas piegādes summa"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:69
+#: includes/abstracts/class-wc-estonian-shipping-method.php:115
 msgid ""
 "Shipping will be free of charge, if order total is equal or bigger than this "
 "value. Zero will disable free shipping."
@@ -100,11 +123,15 @@ msgstr ""
 "Sūtīšana būs bez maksas, ja pasūtījuma vērtība būs lielāka vai vienāda nekā "
 "norādītā vērtība. Nulle atspējos bezmaksas piegādi."
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:74
+#: includes/abstracts/class-wc-estonian-shipping-method.php:120
 msgid "Enable free shipping coupons"
 msgstr "Iespējot bezmaksas piegādes kuponus"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:78
+#: includes/abstracts/class-wc-estonian-shipping-method.php:123
+msgid "Enable"
+msgstr "Iespējot"
+
+#: includes/abstracts/class-wc-estonian-shipping-method.php:124
 #, php-format
 msgid ""
 "Enable this if you want to make this shipping method free of charge when "
@@ -115,25 +142,175 @@ msgstr ""
 "tiek izmantots bezmaksas piegādes kupons lietotāja grozā. Lasiet vairāk par "
 "bezmaksas piegādi un kuponiem no %s"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:78
+#: includes/abstracts/class-wc-estonian-shipping-method.php:124
 msgid "WooCommerce&rsquo;s documentation"
 msgstr "WooCommerce&rsquo;s dokumentācija"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:81
+#: includes/abstracts/class-wc-estonian-shipping-method.php:127
+#, fuzzy
+msgid "Only for shipping classes"
+msgstr "Iespējot bezmaksas piegādes kuponus"
+
+#: includes/abstracts/class-wc-estonian-shipping-method.php:133
+msgid ""
+"Offer this method only when everything in the cart is in one of these "
+"classes. Leave empty to offer it for everything."
+msgstr ""
+
+#. translators: %s: the shop's weight unit, e.g. kg.
+#: includes/abstracts/class-wc-estonian-shipping-method.php:139
+#, php-format
+msgid "Maximum cart weight (%s)"
+msgstr ""
+
+#: includes/abstracts/class-wc-estonian-shipping-method.php:144
+msgid "No limit"
+msgstr ""
+
+#: includes/abstracts/class-wc-estonian-shipping-method.php:145
+msgid ""
+"Hide this method when the cart weighs more than this. A parcel terminal will "
+"not take everything a courier will. Leave empty for no limit."
+msgstr ""
+
+#: includes/abstracts/class-wc-estonian-shipping-method.php:149
 msgid "Tax status"
 msgstr "Nodokļu statuss"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:86
+#: includes/abstracts/class-wc-estonian-shipping-method.php:156
+msgid "Whether VAT is added to the shipping cost. Shipping is usually taxable."
+msgstr ""
+
+#: includes/abstracts/class-wc-estonian-shipping-method.php:159
 msgid "Taxable"
 msgstr "Apliekams ar nodokli"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:87
+#: includes/abstracts/class-wc-estonian-shipping-method.php:160
 msgid "None"
 msgstr "Nav"
 
-#: includes/abstracts/class-wc-estonian-shipping-method.php:202
+#: includes/abstracts/class-wc-estonian-shipping-method.php:422
+#: includes/class-wc-esm-checkout-phone.php:58
 msgid "Please add country prefix to the phone number (eg. +372)."
 msgstr "Lūdzu pievienojat valsts kodu pie telefona numura (piemēram, +371)"
+
+#: includes/class-wc-esm-checkout-phone.php:54
+msgid ""
+"Please enter a phone number: the pickup code for your parcel is sent to it."
+msgstr ""
+
+#: includes/class-wc-estonian-shipping-blocks.php:128
+#: woocommerce/checkout/form-shipping-dpd.php:22
+#: woocommerce/checkout/form-shipping-omniva.php:22
+#: woocommerce/checkout/form-shipping-smartpost.php:22
+#: assets/js/checkout-block.js:233
+msgid "Choose terminal"
+msgstr "Izvēlaties termināli"
+
+#: includes/class-wc-estonian-shipping-blocks.php:140
+msgid "Shipping method the terminals belong to."
+msgstr ""
+
+#: includes/class-wc-estonian-shipping-blocks.php:145
+msgid "Name the chosen terminal is stored under."
+msgstr ""
+
+#: includes/class-wc-estonian-shipping-blocks.php:150
+msgid "Label for the terminal selection."
+msgstr ""
+
+#: includes/class-wc-estonian-shipping-blocks.php:155
+msgid "Terminals, grouped the way the shipping method groups them."
+msgstr ""
+
+#: includes/class-wc-estonian-shipping-blocks.php:160
+#, fuzzy
+msgid "Terminal chosen so far."
+msgstr "Pakomāta formāts"
+
+#: includes/class-wc-estonian-shipping-blocks.php:184
+#, fuzzy
+msgid "Chosen terminal."
+msgstr "Izvēlētais pakomāts"
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:23
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:54
+#: includes/shipments/providers/class-wc-esm-provider-cleveron.php:62
+msgid "Cleveron Office"
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:56
+msgid ""
+"Credentials and the packrobot this zone delivers to. Cleveron issues all of "
+"them."
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:59
+msgid "API URL"
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:65
+#: includes/shipments/providers/class-wc-esm-provider-cleveron.php:91
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:105
+msgid "API key"
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:70
+msgid "API token"
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:75
+msgid "APM external ID"
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:77
+msgid "Which packrobot this zone delivers to."
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:82
+msgid "Send the order when it becomes"
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:85
+msgid "Which order status hands the order over to Cleveron Office."
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:88
+msgid "Processing"
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:89
+msgid "Completed"
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:93
+msgid "Slot size"
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:105
+msgid "SMS template"
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:107
+msgid "Cleveron template name. Leave empty to send no text message."
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:112
+msgid "E-mail template"
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:114
+msgid "Cleveron template name. Leave empty to send no e-mail."
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:119
+msgid "Description"
+msgstr ""
+
+#: includes/methods/class-wc-estonian-shipping-method-cleveron-office.php:121
+msgid ""
+"Shown under the shipping methods on the checkout when this one is chosen."
+msgstr ""
 
 #: includes/methods/class-wc-estonian-shipping-method-dpd-shops-ee.php:20
 msgid "DPD Shops Estonia"
@@ -158,6 +335,11 @@ msgstr "Omniva Lietuva"
 #: includes/methods/class-wc-estonian-shipping-method-omniva-parcel-machines-lv.php:20
 msgid "Omniva Latvia"
 msgstr "Omniva Latvija"
+
+#: includes/methods/class-wc-estonian-shipping-method-omniva-post-offices-ee.php:20
+#, fuzzy
+msgid "Omniva Post Offices Estonia"
+msgstr "Omniva Igaunija"
 
 #: includes/methods/class-wc-estonian-shipping-method-smartpost-courier.php:20
 msgid "SmartCOURIER"
@@ -187,16 +369,16 @@ msgstr "Lūdzu izvēlaties kurjera piegādes laiku"
 msgid "Smartpost Estonia"
 msgstr "Smartpost Igaunija"
 
-#: includes/methods/class-wc-estonian-shipping-method-smartpost-estonia.php:36
-#: includes/methods/class-wc-estonian-shipping-method-smartpost-finland.php:36
+#: includes/methods/class-wc-estonian-shipping-method-smartpost-estonia.php:43
+#: includes/methods/class-wc-estonian-shipping-method-smartpost-finland.php:43
 msgid "Terminals filter"
 msgstr "Termināļu filtrs"
 
-#: includes/methods/class-wc-estonian-shipping-method-smartpost-estonia.php:40
+#: includes/methods/class-wc-estonian-shipping-method-smartpost-estonia.php:47
 msgid "Only terminals with Express delivery"
 msgstr "Tikai termināļi ar steidzamu piegādi"
 
-#: includes/methods/class-wc-estonian-shipping-method-smartpost-estonia.php:41
+#: includes/methods/class-wc-estonian-shipping-method-smartpost-estonia.php:48
 msgid "All terminals"
 msgstr "Visi termināļi"
 
@@ -204,36 +386,597 @@ msgstr "Visi termināļi"
 msgid "Smartpost Finland"
 msgstr "Smartpost Somija"
 
-#: includes/methods/class-wc-estonian-shipping-method-smartpost-finland.php:40
+#: includes/methods/class-wc-estonian-shipping-method-smartpost-finland.php:47
 msgid "Only terminals"
 msgstr "Tikai termināļi"
 
-#: includes/methods/class-wc-estonian-shipping-method-smartpost-finland.php:41
+#: includes/methods/class-wc-estonian-shipping-method-smartpost-finland.php:48
 msgid "Only post offices"
 msgstr "Tikai pasta iestādes"
 
-#: includes/methods/class-wc-estonian-shipping-method-smartpost-finland.php:42
+#: includes/methods/class-wc-estonian-shipping-method-smartpost-finland.php:49
 msgid "Both"
 msgstr "Abas"
 
-#: woocommerce/checkout/form-shipping-dpd.php:2
-#: woocommerce/checkout/form-shipping-omniva.php:2
-#: woocommerce/checkout/form-shipping-smartpost.php:2
-msgid "Choose terminal"
-msgstr "Izvēlaties termināli"
+#: includes/methods/class-wc-estonian-shipping-method-smartpost-latvia.php:20
+#, fuzzy
+msgid "Smartpost Latvia"
+msgstr "Smartpost Igaunija"
 
-#: woocommerce/checkout/form-shipping-dpd.php:5
-#: woocommerce/checkout/form-shipping-omniva.php:5
-#: woocommerce/checkout/form-shipping-smartpost.php:5
+#: includes/methods/class-wc-estonian-shipping-method-smartpost-lithuania.php:20
+#, fuzzy
+msgid "Smartpost Lithuania"
+msgstr "Smartpost Igaunija"
+
+#. translators: 1: carrier name, 2: why the request did not arrive.
+#: includes/shipments/abstracts/class-wc-esm-shipment-provider.php:232
+#, php-format
+msgid "%1$s could not be reached: %2$s"
+msgstr ""
+
+#. translators: 1: carrier name, 2: HTTP status code, 3: what the carrier said.
+#: includes/shipments/abstracts/class-wc-esm-shipment-provider.php:243
+#, php-format
+msgid "%1$s refused the request (HTTP %2$d): %3$s"
+msgstr ""
+
+#. translators: 1: carrier name, 2: HTTP status code.
+#: includes/shipments/abstracts/class-wc-esm-shipment-provider.php:254
+#, php-format
+msgid "%1$s refused the request (HTTP %2$d)."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-connections-notice.php:130
+msgid "Estonian Shipping Methods: connect your carriers"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-connections-notice.php:131
+msgid ""
+"Omniva, DPD, Smartposti and Cleveron can now be connected to the shop: "
+"parcels are registered with the carrier, labels are printed and deliveries "
+"followed straight from the orders list. Nothing is sent until you set it up."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-connections-notice.php:133
+msgid "Set up connections"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-connections-notice.php:135
+msgid "Do not show again"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-connections-notice.php:182
+msgid "The link has expired. Reload the page and try again."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:59
+msgid "Not sent"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:60
+msgid "Queued"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:61
+msgid "Failed"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:62
+msgid "Registered"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:63
+#, fuzzy
+msgid "Label printed"
+msgstr "Pakomāta formāts"
+
+#: includes/shipments/class-wc-esm-order-list.php:64
+msgid "In transit"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:65
+msgid "Awaiting collection"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:66
+msgid "Delivered"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:67
+msgid "Returning to sender"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:68
+msgid "Returned to sender"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:159
+#: includes/shipments/class-wc-esm-shipment-admin.php:89
+msgid "Shipment"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:237
+#, fuzzy
+msgid "Print shipping label"
+msgstr "Iespējot bezmaksas piegādes kuponus"
+
+#: includes/shipments/class-wc-esm-order-list.php:238
+#: includes/shipments/class-wc-esm-shipment-admin.php:129
+msgid "Send to the carrier"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:285
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-order-list.php:352
+#, fuzzy
+msgid "All shipments"
+msgstr "Visu laiku"
+
+#. translators: 1: shop name, 2: order number.
+#: includes/shipments/class-wc-esm-order-snapshot.php:170
+#: includes/shipments/payloads/class-wc-esm-payload-smartpost.php:159
+#, php-format
+msgid "%1$s - Order #%2$s"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-pdf-merger.php:42
+msgid ""
+"Estonian Shipping Methods: labels that come in more than one file cannot be "
+"merged into a single PDF until the PDF library is installed. Run composer "
+"install in the plugin directory. Until then only the first file prints, and "
+"the rest are named as not printed."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-admin.php:115
+msgid "This order is not shipped by a carrier this plugin handles."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-admin.php:121
+msgid "Barcode:"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-admin.php:125
+msgid "Last attempt failed:"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-admin.php:130
+msgid "Print the label"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-admin.php:134
+msgid "Waiting in the queue to be sent to the carrier."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-admin.php:156
+msgid "Follow the parcel"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-admin.php:169
+msgid "Print shipping labels"
+msgstr ""
+
+#. translators: %s: carrier name.
+#: includes/shipments/class-wc-esm-shipment-labels.php:84
+#, php-format
+msgid "%s does not print labels."
+msgstr ""
+
+#. translators: 1: carrier name, 2: order numbers.
+#: includes/shipments/class-wc-esm-shipment-labels.php:96
+#, php-format
+msgid ""
+"%1$s: orders %2$s have not been sent to the carrier yet, so they have no "
+"label."
+msgstr ""
+
+#. translators: %s: carrier name.
+#: includes/shipments/class-wc-esm-shipment-labels.php:134
+#, php-format
+msgid ""
+"%s: some labels could not be put in the file and were not printed. Print "
+"them again one order at a time."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-registration.php:187
+msgid "This order is being sent to the carrier right now."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-registration.php:225
+msgid "This order has already been sent to the carrier."
+msgstr ""
+
+#. translators: 1: carrier name, 2: what went wrong.
+#: includes/shipments/class-wc-esm-shipment-registration.php:280
+#, php-format
+msgid "%1$s: the shipment was not registered. %2$s"
+msgstr ""
+
+#. translators: 1: carrier name, 2: barcodes.
+#: includes/shipments/class-wc-esm-shipment-registration.php:291
+#, php-format
+msgid "%1$s: shipment registered. Barcode %2$s."
+msgstr ""
+
+#. translators: %s: carrier name.
+#: includes/shipments/class-wc-esm-shipment-registration.php:299
+#, php-format
+msgid "%s: shipment registered."
+msgstr ""
+
+#. translators: %s: capability name, e.g. labels.
+#: includes/shipments/class-wc-esm-shipment-result.php:111
+#, php-format
+msgid "This carrier does not offer %s."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-settings.php:53
+msgid "Connection"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-settings.php:54
+msgid "Sender"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-settings.php:55
+msgid "Shipments"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-settings.php:56
+msgid "Automation"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-settings.php:287
+msgid "Send to the carrier when the order becomes"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-settings.php:291
+msgid ""
+"The shipment is registered once, the first time an order reaches this "
+"status. Leave unset to send nothing automatically."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-settings.php:294
+msgid "Never - I will send them by hand"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-settings.php:299
+msgid "Tracking text"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-settings.php:302
+#: includes/shipments/class-wc-esm-shipment-tracking.php:48
+msgid "Your parcel is on its way. Track it here: {tracking_link}"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-settings.php:303
+msgid ""
+"Shown in order e-mails and under My account, once the parcel has a barcode. "
+"Placeholders: {tracking_code}, {tracking_url}, {tracking_link}, {carrier}."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-settings.php:306
+msgid "Show the tracking text in"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shipment-settings.php:312
+msgid ""
+"Which customer e-mails carry it. An e-mail sent before the parcel has a "
+"barcode carries nothing."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shop-address.php:112
+msgid "Sender name"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shop-address.php:113
+msgid ""
+"Filled in from the shop address under WooCommerce -> Settings -> General. "
+"Correct anything the carrier should see differently."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shop-address.php:116
+msgid "Sender phone"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shop-address.php:117
+msgid ""
+"WooCommerce keeps no telephone number for the shop, so this one is yours to "
+"fill in. The carrier calls it when something goes wrong with a parcel."
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shop-address.php:120
+msgid "Sender e-mail"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shop-address.php:121
+msgid "Sender street"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shop-address.php:122
+msgid "Sender house number"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shop-address.php:123
+msgid "Sender postcode"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shop-address.php:124
+msgid "Sender city"
+msgstr ""
+
+#: includes/shipments/class-wc-esm-shop-address.php:125
+msgid "Sender country"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-cleveron.php:84
+msgid "API address"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-cleveron.php:87
+msgid "The Cleveron host your contract points at, without a path."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-cleveron.php:96
+msgid "User token"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-cleveron.php:157
+msgid "Cleveron created the order but returned no id for it."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:171
+msgid "DPD"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:194
+msgid "DPD portal"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:197
+msgid ""
+"Which of the Baltic DPD portals your contract is with. They are separate "
+"systems."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:200
+#, fuzzy
+msgid "Estonia"
+msgstr "Omniva Igaunija"
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:201
+#, fuzzy
+msgid "Latvia"
+msgstr "Omniva Latvija"
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:202
+#, fuzzy
+msgid "Lithuania"
+msgstr "Omniva Lietuva"
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:206
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:150
+msgid "Username"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:211
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:155
+msgid "Password"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:216
+msgid "Payer code"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:219
+msgid "The contract DPD bills. Your account manager has it."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:224
+msgid "Service alias"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:227
+msgid ""
+"The short alias DPD lists against the service on your contract - PS for a "
+"parcel shop, CLASSIC for a business delivery. Not the name it shows beside "
+"it."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:232
+msgid "Cash on delivery service alias"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:235
+msgid ""
+"Leave empty unless your contract carries one. A name DPD does not recognise "
+"has it refuse the whole shipment, not just the service."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:240
+msgid "Label paper"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:276
+msgid "DPD accepted the parcel but returned no shipment id for it."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:301
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:240
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:203
+msgid "There is nothing to print."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-dpd.php:333
+msgid "DPD returned no label."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:111
+#, fuzzy
+msgid "Omniva"
+msgstr "Omniva Latvija"
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:143
+msgid "API host"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:146
+msgid ""
+"Omniva issues this per customer. Leave the default unless they gave you "
+"another."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:160
+msgid "Integration agent id"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:163
+msgid ""
+"The Developer_XXXXXX_YYYYYY value Omniva issued. Every request carries it."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:167
+msgid "Customer code"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:170
+msgid "The AXA partner code from your Omniva contract."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:178
+msgid "Cash on delivery service code"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:181
+msgid ""
+"Omniva issues the additional service list per customer. Confirm this code "
+"with them before charging cash on delivery."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:186
+msgid "Cash on delivery bank account"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:189
+msgid ""
+"The IBAN Omniva pays the collected money into. Cash on delivery does not "
+"work without it."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:217
+msgid "Omniva accepted the parcel but returned no barcode for it."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-omniva.php:259
+msgid "Omniva returned no labels."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:73
+#, fuzzy
+msgid "Smartposti"
+msgstr "Smartpost Igaunija"
+
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:108
+msgid "The business client key Smartposti issued. Every request carries it."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:113
+#, fuzzy
+msgid "Label format"
+msgstr "Pakomāta formāts"
+
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:123
+msgid "A4, four to a page"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:124
+msgid "A4, eight to a page"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:132
+msgid "Package size"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:135
+msgid ""
+"Sent with the sender address, which Smartposti wants together with a size or "
+"not at all. Leave unset to send neither."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:138
+msgid "Do not send one"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:148
+msgid "Days a customer has to return a parcel"
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:151
+msgid "Leave empty for the carrier default."
+msgstr ""
+
+#: includes/shipments/providers/class-wc-esm-provider-smartpost.php:178
+msgid "Smartposti accepted the parcel but returned no barcode for it."
+msgstr ""
+
+#: woocommerce/checkout/form-shipping-dpd.php:25
+#: woocommerce/checkout/form-shipping-omniva.php:25
+#: woocommerce/checkout/form-shipping-smartpost.php:25
 msgctxt "empty value label for terminals"
 msgid "- Choose terminal -"
 msgstr "- Izvēlaties termināli -"
 
-#: woocommerce/checkout/form-shipping-smartpost-courier.php:2
+#: woocommerce/checkout/form-shipping-omniva-postoffice.php:22
+#, fuzzy
+msgid "Choose post office"
+msgstr "Tikai pasta iestādes"
+
+#: woocommerce/checkout/form-shipping-omniva-postoffice.php:25
+#, fuzzy
+msgctxt "empty value label for post office"
+msgid "- Choose post office -"
+msgstr "- Izvēlaties piegādes laiku -"
+
+#: woocommerce/checkout/form-shipping-smartpost-courier.php:22
 msgid "Choose timewindow"
 msgstr "Izvēlaties piegādes laiku"
 
-#: woocommerce/checkout/form-shipping-smartpost-courier.php:5
+#: woocommerce/checkout/form-shipping-smartpost-courier.php:25
 msgctxt "empty value label for courier"
 msgid "- Choose timewindow -"
 msgstr "- Izvēlaties piegādes laiku -"
+
+#: assets/js/checkout-block.js:52 assets/js/checkout-block-editor.js:19
+#: assets/js/checkout-block-editor.js:40
+#, fuzzy
+msgid "Parcel terminal"
+msgstr "Sakārtot pakomātus pēc"
+
+#: assets/js/checkout-block.js:189
+#, fuzzy
+msgid "- Choose terminal -"
+msgstr "- Izvēlaties termināli -"
+
+#: assets/js/checkout-block.js:248
+#, fuzzy, javascript-format
+msgid "%d terminal found"
+msgid_plural "%d terminals found"
+msgstr[0] "Pakomāta formāts"
+msgstr[1] "Pakomāta formāts"
+msgstr[2] "Pakomāta formāts"
+
+#: assets/js/checkout-block-editor.js:23
+msgid ""
+"Lets the customer choose a parcel terminal for the shipping method they "
+"picked."
+msgstr ""
+
+#: assets/js/checkout-block-editor.js:44
+msgid ""
+"A terminal list is shown here when the customer chooses a shipping method "
+"that delivers to parcel terminals."
+msgstr ""
+
+#~ msgid "Enable method"
+#~ msgstr "Iespējot metodi"

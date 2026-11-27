@@ -3,7 +3,7 @@
  * Plugin Name: Estonian Shipping Methods for WooCommerce
  * Plugin URI: https://github.com/KonektOU/estonian-shipping-methods-for-woocommerce
  * Description: Extends WooCommerce with most commonly used Estonian shipping methods.
- * Version: 1.13.0
+ * Version: 2.0.0
  * Author: Konekt OÜ
  * Author URI: https://www.konekt.ee
  * Developer: Risto Niinemets
@@ -37,7 +37,7 @@ define( 'WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH', plugin_dir_path( WC_ESTONI
 /**
  * Plugin path and URL, for the checkout block's scripts
  */
-define( 'WC_ESTONIAN_SHIPPING_METHODS_VERSION', '1.13.0' );
+define( 'WC_ESTONIAN_SHIPPING_METHODS_VERSION', '2.0.0' );
 define( 'WC_ESTONIAN_SHIPPING_METHODS_PATH', untrailingslashit( plugin_dir_path( WC_ESTONIAN_SHIPPING_METHODS_MAIN_FILE ) ) );
 define( 'WC_ESTONIAN_SHIPPING_METHODS_PLUGIN_URL', untrailingslashit( plugin_dir_url( WC_ESTONIAN_SHIPPING_METHODS_MAIN_FILE ) ) );
 
@@ -128,6 +128,10 @@ class Estonian_Shipping_Methods_For_WooCommerce {
 		// request the site served.
 		add_action( 'init', array( $this, 'add_terminals_hooks' ), 5 );
 
+		// The carriers translate their own titles, so they wait for init for
+		// the same reason the methods above do.
+		add_action( 'init', array( $this, 'shipments_init' ), 5 );
+
 		// The terminal search, for the classic checkout. The block checkout
 		// brings its own with the block; the stylesheet is shared.
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_checkout_assets' ) );
@@ -197,6 +201,9 @@ class Estonian_Shipping_Methods_For_WooCommerce {
 		// Compatibility helpers.
 		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/compatibility-helpers.php';
 
+		// What both checkouts ask of the phone number.
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/class-wc-esm-checkout-phone.php';
+
 		// The block checkout, which does not fire any of the classic hooks.
 		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/class-wc-estonian-shipping-blocks.php';
 
@@ -228,6 +235,83 @@ class Estonian_Shipping_Methods_For_WooCommerce {
 		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/methods/class-wc-estonian-shipping-method-dpd-shops-lt.php';
 
 		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/methods/class-wc-estonian-shipping-method-cleveron-office.php';
+
+		// The carrier integrations: sending a parcel, printing its label,
+		// telling the customer where it is.
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-shipment-result.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-api-response.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-carrier-client.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-shipment.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-order-snapshot.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-shop-address.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-pdf-merger.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-dpd-token.php';
+
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/abstracts/class-wc-esm-shipment-provider.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/abstracts/class-wc-esm-payload.php';
+
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/payloads/class-wc-esm-payload-smartpost.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/payloads/class-wc-esm-payload-omniva.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/payloads/class-wc-esm-payload-dpd.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/payloads/class-wc-esm-payload-cleveron.php';
+
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/providers/class-wc-esm-provider-smartpost.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/providers/class-wc-esm-provider-omniva.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/providers/class-wc-esm-provider-dpd.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/providers/class-wc-esm-provider-cleveron.php';
+
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-shipment-registry.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-shipment-settings.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-shipment-registration.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-shipment-labels.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-shipment-tracking.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-shipment-admin.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-delivery.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-delivery-poller.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-order-list.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-cleveron-migration.php';
+		require_once WC_ESTONIAN_SHIPPING_METHODS_INCLUDES_PATH . '/shipments/class-wc-esm-connections-notice.php';
+
+		// The PDF library, when the shop ran composer install. Merging labels
+		// from several carriers needs it; everything else works without.
+		if ( is_readable( WC_ESTONIAN_SHIPPING_METHODS_PATH . '/vendor/autoload.php' ) ) {
+			require_once WC_ESTONIAN_SHIPPING_METHODS_PATH . '/vendor/autoload.php';
+		}
+	}
+
+	/**
+	 * Stand the carriers up and hook the screens on.
+	 *
+	 * Registration order is the order every screen lists them in, so it is
+	 * deliberate rather than alphabetical: the two carriers most Estonian
+	 * shops use come first.
+	 *
+	 * @return void
+	 */
+	public function shipments_init() {
+		$registry = WC_ESM_Shipment_Registry::instance();
+
+		$registry->register( new WC_ESM_Provider_Smartpost() );
+		$registry->register( new WC_ESM_Provider_Omniva() );
+		$registry->register( new WC_ESM_Provider_Dpd() );
+		$registry->register( new WC_ESM_Provider_Cleveron() );
+
+		/**
+		 * Lets a site add a carrier of its own, or take one away.
+		 *
+		 * @param WC_ESM_Shipment_Registry $registry The registry.
+		 */
+		do_action( 'wc_esm_register_carriers', $registry );
+
+		WC_ESM_Shipment_Settings::hydrate( $registry );
+		WC_ESM_Shipment_Settings::init();
+		WC_ESM_Shipment_Registration::init();
+		WC_ESM_Shipment_Tracking::init();
+		WC_ESM_Shipment_Admin::init();
+		WC_ESM_Order_List::init();
+		WC_ESM_Delivery_Poller::init();
+		WC_ESM_Cleveron_Migration::init();
+		WC_ESM_Connections_Notice::init();
 	}
 
 	/**
@@ -409,3 +493,13 @@ function WC_Estonian_Shipping_Methods() {
 
 // Global for backwards compatibility.
 $GLOBALS['wc_estonian_shipping_methods'] = WC_Estonian_Shipping_Methods();
+
+// The hourly delivery check belongs to this plugin; it goes when the plugin does.
+register_deactivation_hook(
+	__FILE__,
+	static function () {
+		if ( class_exists( 'WC_ESM_Delivery_Poller' ) ) {
+			WC_ESM_Delivery_Poller::unschedule();
+		}
+	}
+);

@@ -6,7 +6,7 @@ Tested up to: 7.0
 Requires PHP: 7.4
 WC requires at least: 7.0
 WC tested up to: 11.0
-Stable tag: 1.13.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,38 @@ Supports WPML for multilingual sites. Current translations:
 *   Russian (props @avramchuk)
 
 
+= Carrier integrations =
+
+The plugin can also send the parcel, not only offer the method: orders go to
+the carrier on a status you choose or by hand, labels print per order and in
+bulk (a selection spanning several carriers merges into one PDF), the customer gets a tracking sentence in the order e-mails
+you choose and under My account. Registration is queued, so a carrier's API is
+never on a customer's checkout. Courier pickups and manifests are left to the
+carrier's own portal.
+
+The orders list gets a Shipment column and filter: not sent, queued, failed,
+sent, label printed, and - once the carrier reports - in transit, awaiting
+collection, delivered, returning or returned to sender. Smartposti, Omniva and
+DPD are asked hourly in the background, only about parcels whose next check
+has come round: a parcel waiting in a locker less often than one on the move,
+an old one less often still, and a delivered or returned one never again.
+Parcels are followed for 30 days. The order's own WooCommerce status is never
+changed.
+
+Carriers differ in what they offer and nothing is shown where it would fail:
+Cleveron prints no labels and tracks nothing.
+
+Smartposti, Omniva and DPD have each been exercised against a real contract:
+sending, labels and cancelling where the carrier allows it. Smartposti's and
+DPD's delivery tracking has been followed on real parcels; Omniva's tracking
+feed answers, but its delivery states have not yet been seen on a parcel that
+moved.
+
+Nothing is sent to a carrier until you enter its credentials under
+WooCommerce - Settings - Shipping and choose when orders go. A shop that only
+offers the shipping methods carries on exactly as before.
+
+
 Code is maintained and developed at Github. Contributions and discussions are very welcome at [Github](https://github.com/KonektOU/estonian-shipping-methods-for-woocommerce)
 
 
@@ -53,7 +85,101 @@ Code is maintained and developed at Github. Contributions and discussions are ve
 Since version 1.5.1 we have added an action that you could add to your code:
 `do_action( 'wc_estonian_shipping_method_show_terminal', $order_id );`
 
+= How do I change the terminal dropdown? =
+On the classic checkout the dropdown is a template: copy
+`woocommerce/checkout/form-shipping-omniva.php` (or the DPD, Smartposti or
+courier one) from the plugin into `your-theme/woocommerce/checkout/` and edit
+the copy. The Checkout block draws its own dropdown, so there you use CSS and
+filters instead - the names, sorting and grouping of terminals can be changed
+with filters that work on both checkouts. To use your own select enhancer
+instead of the search, turn the search off:
+`add_filter( 'wc_estonian_shipping_methods_terminal_search', '__return_false' );`
+
+= How do I send parcels cash on delivery? =
+Tell the plugin which orders are cash on delivery and how much to collect,
+with the `wc_esm_order_cod_amount` filter. For WooCommerce's own Cash on
+delivery payment method:
+`add_filter( 'wc_esm_order_cod_amount', function ( $amount, $order ) { return 'cod' === $order->get_payment_method() ? (float) $order->get_total() : $amount; }, 10, 2 );`
+
+= Which hooks are there? =
+Every filter and action, with its parameters, which checkout it works on and
+an example, is listed in
+[docs/hooks.md](https://github.com/KonektOU/estonian-shipping-methods-for-woocommerce/blob/master/docs/hooks.md).
+
+== External services ==
+
+The plugin talks to the carriers whose methods you offer, and to no one else.
+
+= Parcel terminal lists =
+
+To show the terminals at the checkout, the plugin downloads each carrier's
+public list of terminals and keeps a copy for a while. Nothing about the shop
+or its customers is sent, only the country asked for (DPD's list is asked for
+with the access token the plugin ships with).
+
+* Omniva: `https://www.omniva.ee/locations.json`
+* DPD: `https://eserviss.dpd.lv/api/v1/lockers`
+* Smartposti: `https://my.smartpost.ee/api/ext/v1/places`
+
+= Carrier integrations =
+
+Only once you enter a carrier's credentials and an order is sent to it - on
+the status you chose, or by hand - the plugin sends that carrier what a parcel
+needs: the recipient's name, phone number, e-mail address and delivery address
+or chosen terminal, the order number, the parcel's weight and contents, the
+cash on delivery amount where used, and your sender address. It then fetches the label, and every few hours
+asks for the delivery state of the parcels it sent, by their barcodes, for 30
+days at most. A carrier you have not set up is never contacted.
+
+* Omniva (OMX API, `omx.omniva.eu`):
+  [terms](https://www.omniva.ee/en/business/terms-and-conditions/),
+  [privacy](https://www.omnivagroup.com/policies/processing-of-personal-data/)
+* DPD (`telli.dpd.ee`, `eserviss.dpd.lv`, `esiunta.dpd.lt`, by the country
+  your contract is in):
+  [terms and privacy](https://www.dpd.com/ee/en/information-and-help/terms-and-conditions/),
+  [data protection notice](https://www.dpd.com/wp-content/uploads/sites/235/2025/04/Data-Protection-Notice-and-Cookie-Policy.pdf)
+* Smartposti (Posti Group API, `gateway.posti.fi`):
+  [terms](https://www.smartposti.ee/en/for-businesses/client-service/terms-and-conditions),
+  [privacy](https://www.smartposti.ee/en/for-businesses/client-service/terms-and-conditions/data-protection)
+* Cleveron Office (the host your Cleveron contract gives you):
+  [privacy](https://cleveron.com/privacy-notice/)
+
+The tracking links in customer e-mails and under My account lead to the
+carrier's own tracking page; following one is the customer's choice.
+
 == Changelog ==
+
+= 2.0.0 =
+* Carrier integrations for Omniva, DPD, Smartposti and Cleveron: register the
+  parcel with the carrier on an order status you choose or by hand, print
+  labels per order or in bulk, and put a tracking sentence in the order
+  e-mails and under My account. Each carrier has its own settings screen
+  under WooCommerce - Settings - Shipping. Nothing is sent until you set one
+  up.
+* A Shipment column and filter in the orders list: not sent, queued, failed,
+  registered, label printed, and the delivery state the carrier reports - in
+  transit, awaiting collection, delivered, returning, returned. A row button
+  prints the label or sends the order.
+* The order screen shows the parcel under the shipping address, with buttons
+  to send it, print its label, and - where the carrier allows - cancel it
+  (Omniva, DPD) or update it with the order's current details (Omniva).
+  Smartposti shipments point to Smartposti's self-service for cancelling.
+* The parcel terminal can be changed on the order screen, by editing the
+  shipping address; the change is noted on the order.
+* Delivery tracking runs hourly in the background and asks each carrier only
+  about parcels that are due, never again about one delivered or returned.
+* A tracking sentence saved in English before the translation arrived is now
+  shown in the customer's language.
+* DPD now asks for a phone number at the checkout: DPD will not take a parcel
+  without one.
+* Cleveron Office orders go through the same registration as every other
+  carrier. An order the previous version sent is recognised and never sent a
+  second time; an order already sent is no longer re-sent as an update. The
+  zone's credentials keep working until the carrier's own are filled in, and
+  the `wc_shipping_cleveron_office_order_data` filter still applies.
+* The Estonian translation is complete, block checkout included.
+* A dismissible notice tells shop managers where the new carrier settings
+  are, until a carrier is connected.
 
 = 1.13.0 =
 * The terminal search can be turned off. It is on by default and stays that
@@ -239,6 +365,12 @@ Since version 1.5.1 we have added an action that you could add to your code:
 * Release
 
 == Upgrade Notice ==
+
+= 2.0.0 =
+Adds carrier integrations: sending parcels, labels and delivery tracking. All
+of it is off until you enter a carrier's credentials, so shipping at the
+checkout works as before. Two changes take effect at once: DPD requires a
+phone number at the checkout, and Cleveron orders are never sent twice.
 
 = 1.13.0 =
 Adds a filter for turning the terminal search off. Nothing changes for a shop
