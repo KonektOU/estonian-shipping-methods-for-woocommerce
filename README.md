@@ -37,28 +37,32 @@ Beyond offering a method at the checkout, the plugin can send the parcel:
   or by hand from the order screen. The work is queued, so the carrier's API is
   never on a customer's checkout however you configure it.
 - Parcel labels per order and as a bulk action on the orders list. A selection
-  spanning several carriers is merged into one PDF - that part needs
-  `composer install`; printing one carrier at a time works without it.
+  spanning several carriers is merged into one PDF, with the library in
+  `vendor/` - in a git checkout that needs `composer install`; printing one
+  carrier at a time works without it.
 - A tracking sentence for the customer, in the order e-mails you choose and
   under My account, with `{tracking_code}`, `{tracking_url}`, `{tracking_link}`
   and `{carrier}` to write it with. An order whose parcel has no barcode yet
   shows nothing rather than an empty block.
-- Courier pickups (Omniva, DPD) and manifests (DPD), under WooCommerce ->
-  Parcel dispatch. A carrier that offers neither is simply absent from it.
+- A Shipment column and filter in the orders list - not sent, queued, failed,
+  registered, label printed, then the delivery state the carrier reports -
+  with a row button that prints the label or sends the order. Delivery states
+  are asked for hourly, only for parcels that are due, and never again once a
+  parcel is delivered or back with the sender.
+- Courier pickups and manifests are left to the carrier's own portal.
 
 Settings live under WooCommerce -> Settings -> Shipping, one section per
 carrier, divided into Connection, Sender, Shipments and Automation. The sender
 address arrives filled in from the shop address you already gave WooCommerce.
 
 Carriers differ in what they can do, and nothing is offered where it would
-fail: Cleveron prints no labels and tracks nothing, only DPD closes manifests,
-and only Omniva and DPD send a courier.
+fail: Cleveron prints no labels and tracks nothing.
 
 **What has been proven, and what has not.** Smartposti has been exercised end
-to end against a real contract. Omniva and DPD are written from their published
-API documentation and their own client libraries, and are covered by unit tests
-that build the requests and read the responses - but no request has been made
-against a live account of theirs.
+to end against a real contract, and DPD's delivery tracking against real
+parcels. Omniva is written from its published API documentation and covered
+by unit tests that build the requests and read the responses - but no request
+has been made against a live Omniva account yet.
 
 
 ## Multilingual (WPML support) ##
@@ -67,3 +71,17 @@ against a live account of theirs.
 - Estonian (props @ristoniinemets)
 - Lithuanian (props @DomasWEB)
 - Russian (props @avramchuk)
+
+## Customising ##
+
+Template overrides for the classic checkout, and every filter and action with
+its parameters and an example: [docs/hooks.md](docs/hooks.md).
+
+## Releasing ##
+
+`bin/build-release` puts together exactly what ships to wordpress.org in
+`build/estonian-shipping-methods-for-woocommerce`: the plugin file, readme,
+`assets`, `includes`, `languages`, the `woocommerce` template overrides, and
+`vendor/` built from `composer.lock` without the development packages. It
+stops if the plugin header's version and the readme's Stable tag disagree.
+Copy that directory's contents into the SVN trunk.

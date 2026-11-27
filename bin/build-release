@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+#
+# Put together exactly what ships to wordpress.org, in a directory of its own.
+#
+#   bin/build-release [target-dir]
+#
+# The target defaults to build/estonian-shipping-methods-for-woocommerce and is
+# emptied first. Copy its contents into the SVN trunk.
+#
+# Two things a plain copy of assets/includes/languages would miss: the
+# WooCommerce template overrides in woocommerce/, and the PDF library in
+# vendor/. vendor/ is not in git and the one in the working copy carries the
+# test tools, so it is built here from composer.lock without them.
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+slug=estonian-shipping-methods-for-woocommerce
+target=${1:-build/$slug}
+
+command -v composer >/dev/null || { echo "composer is needed to build vendor/." >&2; exit 1; }
+
+rm -rf "$target"
+mkdir -p "$target"
+
+cp "$slug.php" readme.txt composer.json composer.lock "$target/"
+cp -r assets includes languages woocommerce "$target/"
+
+composer install --working-dir="$target" --no-dev --no-interaction --no-progress --optimize-autoloader --quiet
+
+# Needed to build vendor/, not to run the plugin.
+rm -f "$target/composer.json" "$target/composer.lock"
+
+test -f "$target/vendor/setasign/fpdi/src/Fpdi.php" || { echo "The PDF library did not install." >&2; exit 1; }
+
+if [ -d "$target/vendor/phpunit" ] || [ -d "$target/vendor/brain" ]; then
+	echo "Development packages ended up in vendor/." >&2
+	exit 1
+fi
+
+version=$(sed -n 's/^ \* Version: *//p' "$slug.php")
+stable=$(sed -n 's/^Stable tag: *//p' readme.txt)
+
+if [ "$version" != "$stable" ]; then
+	echo "Version $version in the plugin header, but Stable tag $stable in readme.txt." >&2
+	exit 1
+fi
+
+echo "Built $version in $target"
