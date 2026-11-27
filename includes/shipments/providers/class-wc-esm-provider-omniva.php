@@ -40,9 +40,10 @@ class WC_ESM_Provider_Omniva extends WC_ESM_Shipment_Provider {
 	const FEED_BUFFER = 'wc_esm_omniva_tracking_buffer';
 
 	/**
-	 * Events asked for per page of the feed.
+	 * Events asked for per page of the feed. Omniva answers 500 with an
+	 * internal error; 100 is what has been seen to work.
 	 */
-	const FEED_PAGE = 500;
+	const FEED_PAGE = 100;
 
 	/**
 	 * Pages read per run. Omniva allows five tracking requests in five
@@ -210,7 +211,15 @@ class WC_ESM_Provider_Omniva extends WC_ESM_Shipment_Provider {
 			return $this->refusal( $response, $this->what_it_said( $response ) );
 		}
 
-		$barcodes = array_values( (array) $response->get( 'barcodes', array() ) );
+		// A parcel Omniva turns down still comes back as a 200, with the
+		// reason under failedShipments.
+		$refused = self::messages( $response->get( 'failedShipments', array() ), 'message' );
+
+		if ( $refused ) {
+			return WC_ESM_Shipment_Result::failure( $refused );
+		}
+
+		$barcodes = self::column( $response->get( 'savedShipments', array() ), 'barcode' );
 
 		if ( ! $barcodes ) {
 			return WC_ESM_Shipment_Result::failure(
@@ -245,7 +254,12 @@ class WC_ESM_Provider_Omniva extends WC_ESM_Shipment_Provider {
 			array(
 				'customerCode'      => $this->get_setting( 'customer_code' ),
 				'sendAddressCardTo' => 'RESPONSE',
-				'barcodes'          => $refs,
+				'barcodes'          => array_map(
+					function ( $barcode ) {
+						return array( 'barcode' => $barcode );
+					},
+					$refs
+				),
 			)
 		);
 
@@ -253,18 +267,63 @@ class WC_ESM_Provider_Omniva extends WC_ESM_Shipment_Provider {
 			return $this->refusal( $response, $this->what_it_said( $response ) );
 		}
 
-		$labels = (array) $response->get( 'labels', array() );
+		$refused = self::messages( $response->get( 'failedAddressCards', array() ), 'messageCode' );
+
+		if ( $refused ) {
+			return WC_ESM_Shipment_Result::failure( $refused );
+		}
+
+		$labels = self::column( $response->get( 'successAddressCards', array() ), 'fileData' );
 
 		if ( ! $labels ) {
 			return WC_ESM_Shipment_Result::failure( __( 'Omniva returned no labels.', 'wc-estonian-shipping-methods' ) );
 		}
 
-		// Omniva hands each label back base64-encoded and keyed by barcode.
-		// Decoding here keeps that detail out of the merger, which only ever
-		// wants PDF bytes.
+		// Omniva hands each label back base64-encoded. Decoding here keeps
+		// that detail out of the merger, which only ever wants PDF bytes.
 		return WC_ESM_Shipment_Result::success(
-			array( 'pdfs' => array_values( array_map( 'base64_decode', $labels ) ) )
+			array( 'pdfs' => array_map( 'base64_decode', $labels ) )
 		);
+	}
+
+	/**
+	 * One non-empty field from each row of a list Omniva returned.
+	 *
+	 * @param mixed  $rows  The list.
+	 * @param string $field Field.
+	 *
+	 * @return string[]
+	 */
+	protected static function column( $rows, $field ) {
+		$values = array();
+
+		foreach ( (array) $rows as $row ) {
+			if ( is_array( $row ) && isset( $row[ $field ] ) && '' !== (string) $row[ $field ] ) {
+				$values[] = (string) $row[ $field ];
+			}
+		}
+
+		return $values;
+	}
+
+	/**
+	 * Omniva's reasons for the rows it turned down, as one sentence.
+	 *
+	 * @param mixed  $rows  The failed rows.
+	 * @param string $field Where each row keeps its reason.
+	 *
+	 * @return string Empty when nothing was turned down.
+	 */
+	protected static function messages( $rows, $field ) {
+		$rows = array_filter( (array) $rows, 'is_array' );
+
+		if ( ! $rows ) {
+			return '';
+		}
+
+		$said = self::column( $rows, $field );
+
+		return $said ? implode( '; ', $said ) : __( 'Omniva turned the request down without saying why.', 'wc-estonian-shipping-methods' );
 	}
 
 	/**

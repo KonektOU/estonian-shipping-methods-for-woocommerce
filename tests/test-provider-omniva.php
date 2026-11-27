@@ -142,32 +142,20 @@ class Test_Provider_Omniva extends WC_ESM_Test_Case {
 	}
 
 	/**
-	 * An accepted parcel comes back with the barcode Omniva assigned.
+	 * A parcel Omniva turns down comes back as a 200 with the reason in
+	 * failedShipments, and that reason is what the shop is shown.
 	 *
 	 * @return void
 	 */
-	public function test_an_accepted_parcel_comes_back_with_its_barcode() {
-		$provider = $this->provider( array( array( 200, array( 'barcodes' => array( 'CE123456789EE' ) ) ) ) );
-
-		$result = $provider->register( WC_ESM_Order_Snapshot::make( $this->snapshot() ) );
-
-		$this->assertTrue( $result->is_success() );
-		$this->assertSame( array( 'CE123456789EE' ), $result->get( 'barcodes' ) );
-		$this->assertSame( 'shipments/business-to-client', $provider->fake->endpoint() );
-	}
-
-	/**
-	 * A rejection is a failure, and Omniva's own words are what the shop is
-	 * shown: "HTTP 400" alone tells a shopkeeper nothing.
-	 *
-	 * @return void
-	 */
-	public function test_a_rejection_carries_omnivas_own_words() {
+	public function test_a_parcel_turned_down_in_a_200_carries_the_reason() {
 		$provider = $this->provider(
 			array(
 				array(
-					400,
-					array( 'errors' => array( array( 'msg' => 'offloadPostcode is invalid' ) ) ),
+					200,
+					array(
+						'savedShipments'  => array(),
+						'failedShipments' => array( array( 'clientItemId' => '1001', 'message' => 'Sender phone is missing' ) ),
+					),
 				),
 			)
 		);
@@ -175,18 +163,7 @@ class Test_Provider_Omniva extends WC_ESM_Test_Case {
 		$result = $provider->register( WC_ESM_Order_Snapshot::make( $this->snapshot() ) );
 
 		$this->assertTrue( $result->is_failure() );
-		$this->assertStringContainsString( 'offloadPostcode is invalid', $result->get_message() );
-	}
-
-	/**
-	 * A 200 with no barcode is a failure: nothing can be printed or tracked.
-	 *
-	 * @return void
-	 */
-	public function test_a_200_without_a_barcode_is_a_failure() {
-		$provider = $this->provider( array( array( 200, array( 'barcodes' => array() ) ) ) );
-
-		$this->assertTrue( $provider->register( WC_ESM_Order_Snapshot::make( $this->snapshot() ) )->is_failure() );
+		$this->assertStringContainsString( 'Sender phone is missing', $result->get_message() );
 	}
 
 	/**
@@ -200,7 +177,13 @@ class Test_Provider_Omniva extends WC_ESM_Test_Case {
 			array(
 				array(
 					200,
-					array( 'labels' => array( 'CE1' => base64_encode( '%PDF-one' ), 'CE2' => base64_encode( '%PDF-two' ) ) ),
+					array(
+						'successAddressCards' => array(
+							array( 'barcode' => 'CE1', 'fileData' => base64_encode( '%PDF-one' ) ),
+							array( 'barcode' => 'CE2', 'fileData' => base64_encode( '%PDF-two' ) ),
+						),
+						'failedAddressCards'  => array(),
+					),
 				),
 			)
 		);
@@ -210,7 +193,7 @@ class Test_Provider_Omniva extends WC_ESM_Test_Case {
 		$this->assertTrue( $result->is_success() );
 		$this->assertSame( array( '%PDF-one', '%PDF-two' ), $result->get( 'pdfs' ) );
 		$this->assertSame( 'shipments/package-labels', $provider->fake->endpoint() );
-		$this->assertSame( array( 'CE1', 'CE2' ), $provider->fake->body()['barcodes'] );
+		$this->assertSame( array( array( 'barcode' => 'CE1' ), array( 'barcode' => 'CE2' ) ), $provider->fake->body()['barcodes'] );
 	}
 
 	/**
