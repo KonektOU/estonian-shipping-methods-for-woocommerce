@@ -58,11 +58,17 @@ address arrives filled in from the shop address you already gave WooCommerce.
 Carriers differ in what they can do, and nothing is offered where it would
 fail: Cleveron prints no labels and tracks nothing.
 
-**What has been proven, and what has not.** Smartposti has been exercised end
-to end against a real contract, and DPD's delivery tracking against real
-parcels. Omniva is written from its published API documentation and covered
-by unit tests that build the requests and read the responses - but no request
-has been made against a live Omniva account yet.
+- From the order screen, under the shipping address: send the parcel, print
+  its label, cancel it (Omniva, DPD) or update it with the order's current
+  details (Omniva). Smartposti cannot cancel over its API, so its shipments
+  point to Smartposti's self-service. The parcel terminal can be changed by
+  editing the shipping address.
+
+Smartposti, Omniva and DPD have each been exercised against a real contract:
+sending, labels and cancelling where the carrier allows it. Smartposti's and
+DPD's delivery tracking has been followed on real parcels; Omniva's tracking
+feed answers, but its delivery states have not yet been seen on a parcel that
+moved.
 
 
 ## Multilingual (WPML support) ##

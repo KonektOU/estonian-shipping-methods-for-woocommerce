@@ -53,10 +53,11 @@ changed.
 Carriers differ in what they offer and nothing is shown where it would fail:
 Cleveron prints no labels and tracks nothing.
 
-Smartposti has been exercised end to end against a real contract, and DPD's
-delivery tracking against real parcels. Omniva is written from its published
-documentation and covered by unit tests, but no request has been made against
-a live Omniva account yet.
+Smartposti, Omniva and DPD have each been exercised against a real contract:
+sending, labels and cancelling where the carrier allows it. Smartposti's and
+DPD's delivery tracking has been followed on real parcels; Omniva's tracking
+feed answers, but its delivery states have not yet been seen on a parcel that
+moved.
 
 Nothing is sent to a carrier until you enter its credentials under
 WooCommerce - Settings - Shipping and choose when orders go. A shop that only
@@ -159,6 +160,12 @@ carrier's own tracking page; following one is the customer's choice.
   registered, label printed, and the delivery state the carrier reports - in
   transit, awaiting collection, delivered, returning, returned. A row button
   prints the label or sends the order.
+* The order screen shows the parcel under the shipping address, with buttons
+  to send it, print its label, and - where the carrier allows - cancel it
+  (Omniva, DPD) or update it with the order's current details (Omniva).
+  Smartposti shipments point to Smartposti's self-service for cancelling.
+* The parcel terminal can be changed on the order screen, by editing the
+  shipping address; the change is noted on the order.
 * Delivery tracking runs hourly in the background and asks each carrier only
   about parcels that are due, never again about one delivered or returned.
 * A tracking sentence saved in English before the translation arrived is now
